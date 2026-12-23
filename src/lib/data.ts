@@ -3,6 +3,7 @@ import type { Report, Source } from './types';
 import { typeById, SOURCES } from './types';
 import { provinceBySlug, provinceName } from './provinces';
 import { t, type Lang } from './i18n';
+import { provincesWithMeasurements } from './toxic';
 import { beYear, fmtDate, fmtDateTime } from './format';
 
 export const generatedAt: string = raw.generatedAt;
@@ -40,7 +41,7 @@ export function stats(now = Date.now()) {
     newsLatest: news[0]?.occurredAt,
     gov: gov.length,
     govLatestYear: govYears.length ? Math.max(...govYears) : undefined,
-    provinces: new Set(reports.map((r) => r.province)).size,
+    provinces: new Set([...reports.map((r) => r.province), ...provincesWithMeasurements()]).size,
     bySource: countBySource(reports),
   };
 }

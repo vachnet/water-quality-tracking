@@ -40,6 +40,7 @@ const d = t(lang);
 </li>
 <style is:global>
   .rcard { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-4) var(--sp-4) calc(var(--sp-4) + 4px); box-shadow: var(--e-1); transition: border-color 0.15s, box-shadow 0.2s, transform 0.2s var(--ease); }
+  .rcard { animation: rise 0.225s var(--ease); } /* also replays when a filter brings a card back */
   .rcard::before { content: ''; position: absolute; left: 0; top: 14px; bottom: 14px; width: 4px; border-radius: 0 4px 4px 0; background: var(--c); }
   .rcard.is-active { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent), var(--e-2); }
   .rc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }

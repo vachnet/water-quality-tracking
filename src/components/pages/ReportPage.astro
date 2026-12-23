@@ -387,7 +387,7 @@ const MAX = 300;
   .step-h + * { clear: both; }
   .step .step-n { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--surface-2); color: var(--primary); font-size: var(--fs-md); flex: none; transition: background 0.2s; }
   .step.done .step-n { background: var(--ok); color: var(--surface); font-size: 0; }
-  .step.done .step-n::after { content: '✓'; font-size: 1rem; }
+  .step.done .step-n::after { content: '✓'; font-size: 1rem; animation: pop 0.2s var(--ease); }
   .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--sp-2); }
   .type { position: relative; }
   .type input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }

@@ -133,9 +133,8 @@ export interface RiverSummary {
   round: string;
   sampledFrom: string;
   sampledTo: string;
-  stations: number;
   exceeding: number; // station readings stated as exceeding in that round
-  watch: number;
+  stationLevels: Level[]; // worst level at each station in that round, worst first (one entry per station)
   substances: Substance[];
   provinces: string[];
   references: Measurement['reference'][];
@@ -159,9 +158,8 @@ export function riverSummaries(list: Measurement[] = measurements): RiverSummary
       round: top.round,
       sampledFrom: top.sampledFrom,
       sampledTo: top.sampledTo,
-      stations: new Set(inRound.map((m) => m.station)).size,
       exceeding: inRound.filter((m) => levelOf(m) === 'confirmed').length,
-      watch: inRound.filter((m) => levelOf(m) === 'watch').length,
+      stationLevels: [...new Map([...inRound].sort((a, b) => LEVEL_ORDER[levelOf(b)] - LEVEL_ORDER[levelOf(a)]).map((m) => [m.station, levelOf(m)])).values()].sort((a, b) => LEVEL_ORDER[a] - LEVEL_ORDER[b]),
       substances: [...new Set(inRound.filter((m) => levelOf(m) !== 'ok').map((m) => m.substance))],
       provinces: [...new Set(inRound.map((m) => m.province))],
       references: [...refs.values()],

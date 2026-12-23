@@ -16,9 +16,9 @@ const short = (r: string) => (r.match(/\d+/)?.[0] ?? r);
 ---
 <figure class="trend">
   <figcaption><strong>{station}</strong> <span class="muted">· {riverName(river, lang)}</span></figcaption>
-  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={d.trendAlt(station)} preserveAspectRatio="xMidYMid meet">
+  <svg data-draw viewBox={`0 0 ${W} ${H}`} role="img" aria-label={d.trendAlt(station)} preserveAspectRatio="xMidYMid meet">
     {std != null && <line x1={P - 6} x2={W - P + 6} y1={y(std)} y2={y(std)} class="t-std" />}
-    <polyline points={line} class="t-line" />
+    <polyline points={line} class="t-line" pathLength="1" />
     {points.map((p, i) => (
       <>
         <circle cx={x(i)} cy={y(p.value)} r="4.5" class:list={['t-dot', p.exceeds && 'ex']} />
@@ -40,6 +40,8 @@ const short = (r: string) => (r.match(/\d+/)?.[0] ?? r);
   .trend svg { width: 100%; height: auto; display: block; overflow: visible; }
   .t-std { stroke: var(--lvl-confirmed); stroke-width: 1.5; stroke-dasharray: 4 3; }
   .t-line { fill: none; stroke: var(--primary); stroke-width: 2.5; stroke-linejoin: round; }
+  .seen .t-line { stroke-dasharray: 1; animation: draw 0.7s var(--ease) 0.1s backwards; }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
   .t-dot { fill: var(--surface); stroke: var(--primary); stroke-width: 2.5; }
   .t-dot.ex { fill: var(--lvl-confirmed); stroke: var(--lvl-confirmed); }
   .t-val { font: 700 10px var(--font); fill: var(--text); }

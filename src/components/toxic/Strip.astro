@@ -18,7 +18,7 @@ const newest = [...withEx].sort((a, b) => b.sampledFrom.localeCompare(a.sampledF
     <span class="tx-strip-body">
       <strong>{d.stripH}</strong>
       <span>{d.stripBody(total, new Set(withEx.map((s) => s.river)).size)}</span>
-      {newest && <span class="muted small">{d.stripNewest} {riverName(newest.river, lang)} · {roundName(newest.round, lang)} · {sampledLabel(newest, lang)}</span>}
+      {newest && <span class="muted small">{d.stripNewest}{' '}{riverName(newest.river, lang)} · {roundName(newest.round, lang)} · {sampledLabel(newest, lang)}</span>}
     </span>
     <span class="tx-strip-cta">{d.stripCta} →</span>
   </a>

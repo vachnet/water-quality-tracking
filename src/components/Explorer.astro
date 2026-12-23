@@ -192,9 +192,9 @@ const groups = grouped ? SOURCES.map((s) => ({ s, items: list.filter((v) => v.so
   .chips { display: flex; gap: var(--sp-2); overflow-x: auto; padding: 2px 2px var(--sp-3); margin: 0 -2px; scrollbar-width: none; }
   .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: var(--r-pill); border: 1.5px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: var(--fs-sm); cursor: pointer; white-space: nowrap; transition: background 0.15s, border-color 0.15s; }
   .chip:hover { border-color: var(--primary); }
-  .chip[aria-pressed='true'] { background: var(--text); border-color: var(--text); color: var(--surface); }
+  .chip[aria-pressed='true'] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
   .chip[aria-pressed='true'] .src-ico { --c: var(--surface); }
-  .chip[aria-pressed='true'] .src-ico [fill='var(--surface)'] { fill: var(--text); }
+  .chip[aria-pressed='true'] .src-ico [fill='var(--surface)'] { fill: var(--primary); }
   .chip[disabled] { opacity: 0.45; cursor: not-allowed; }
   .chip-n { font-size: var(--fs-xs); padding: 0 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--text); min-width: 24px; text-align: center; }
   .chip[aria-pressed='true'] .chip-n { background: color-mix(in srgb, var(--surface) 20%, transparent); color: var(--surface); }

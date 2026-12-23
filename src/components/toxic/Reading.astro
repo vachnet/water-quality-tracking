@@ -35,7 +35,7 @@ const note = noteText(m, lang);
   </div>
   {ratio != null && level === 'confirmed' && (
     <div class="rd-bar-wrap">
-      <div class:list={['rd-bar', sev]} role="img" aria-label={fmtRatio(ratio, lang)}>
+      <div class:list={['rd-bar', sev]} data-draw role="img" aria-label={fmtRatio(ratio, lang)}>
         <span class="rd-fill" style={`width:${fill.toFixed(1)}%`}></span>
         <span class="rd-std" style={`left:${stdPos.toFixed(1)}%`} title={d.standard}></span>
       </div>
@@ -51,7 +51,7 @@ const note = noteText(m, lang);
   <p class="rd-src"><a href={m.reference.url} target="_blank" rel="noopener noreferrer"><span class="muted">{d.source}</span> <span lang="th">{m.reference.name.split(' — ')[0]}</span> <span aria-hidden="true">↗</span><span class="sr-only"> {m.reference.name} {d.newTab}</span></a></p>
 </li>
 <style is:global>
-  .reading { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4); box-shadow: var(--e-1); display: grid; gap: 6px; min-width: 0; }
+  .reading { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4); box-shadow: var(--e-1); display: grid; gap: 6px; min-width: 0; animation: rise 0.225s var(--ease); }
   .reading.lvl-row-confirmed { border-left: 5px solid var(--lvl-confirmed); }
   .reading.lvl-row-watch { border-left: 5px dashed var(--lvl-watch); }
   .reading.lvl-row-ok { border-left: 5px dotted var(--lvl-ok); }
@@ -72,6 +72,7 @@ const note = noteText(m, lang);
   .rd-bar-wrap { display: grid; gap: 2px; }
   .rd-bar { position: relative; height: 12px; border-radius: var(--r-pill); background: var(--surface-3); overflow: visible; }
   .rd-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: repeating-linear-gradient(135deg, var(--lvl-confirmed) 0 6px, color-mix(in srgb, var(--lvl-confirmed) 80%, var(--surface)) 6px 9px); }
+  .seen .rd-fill { transform-origin: left; animation: grow-x 0.5s var(--ease) 0.1s backwards; }
   .rd-bar.above .rd-fill { opacity: 0.75; }
   .rd-std { position: absolute; top: -4px; bottom: -4px; width: 3px; margin-left: -1.5px; background: var(--text); border-radius: 2px; }
   .rd-ratio { margin: 0; font-size: var(--fs-sm); color: var(--lvl-confirmed); }
