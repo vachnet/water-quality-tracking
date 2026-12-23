@@ -39,3 +39,6 @@ npm run build        # build + sitemap
 
 - Fill the privacy notice contact and have it reviewed for PDPA.
 - Set a Google Cloud budget alert (Blaze has no hard cap).
+
+## License
+Code: [MIT](LICENSE). The data keeps its owners' terms: Pollution Control Department data via data.go.th, linked news articles, and map © OpenStreetMap contributors.
