@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Contacts from '../safety/Contacts.astro';
 import { REPORT_TYPES } from '../../lib/types';
 import { PROVINCES } from '../../lib/provinces';
 import { t, lurl, type Lang } from '../../lib/i18n';
@@ -134,6 +135,7 @@ const MAX = 300;
         <li>{r.next2}</li>
         <li>{r.next3}</li>
       </ol>
+      <div class="suc-contacts"><Contacts lang={lang} headingLevel={3} /></div>
       <div class="success-actions">
         <a class="btn big" href={lurl(lang, '/')}>{r.backMap}</a>
         <a class="btn secondary big" href={lurl(lang, '/report/')}>{r.another}</a>
@@ -362,6 +364,9 @@ const MAX = 300;
       form.hidden = true;
       document.querySelector<HTMLElement>('.progress')!.hidden = true;
       $('success').hidden = false;
+      const office = document.getElementById('ct-prov') as HTMLSelectElement;
+      office.value = body.province;
+      office.dispatchEvent(new Event('change'));
       window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
       $('success-h').focus({ preventScroll: true });
     } catch (err) {
@@ -426,6 +431,7 @@ const MAX = 300;
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .success { text-align: center; animation: rise 0.4s var(--ease) both; }
   .success-ico { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto var(--sp-3); border-radius: 50%; background: color-mix(in srgb, var(--ok) 16%, var(--surface)); color: var(--ok); }
+  .suc-contacts { text-align: left; margin: var(--sp-5) 0; }
   .success h2:focus { outline: none; }
   .success .next { text-align: left; max-width: 52ch; margin: 0 auto var(--sp-5); padding-left: 1.3em; }
   .success .next li { margin-bottom: 6px; }

@@ -44,6 +44,16 @@ jobs:
         run: node scripts/seed-curated.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # Slow-moving Department of Health files (certified tap water, village results). A failed feed keeps its old file.
+      - name: Refresh and save open data
+        run: |
+          npm run -s update-open-data
+          git add data/open
+          git diff --cached --quiet && exit 0
+          git config user.name "water-scout[bot]"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "data: refresh Department of Health open data"
+          git pull --rebase --autostash -q && git push -q
       # Without the API key nothing was extracted, so do not mark those articles as seen.
       - name: Save state and curated data
         if: steps.scout.outputs.n == '0' || env.ANTHROPIC_API_KEY != ''

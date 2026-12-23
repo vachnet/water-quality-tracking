@@ -1,0 +1,173 @@
+---
+import Base from '../../layouts/Base.astro';
+import Contacts from '../safety/Contacts.astro';
+import { t, lurl, type Lang } from '../../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const th = lang === 'th';
+// Cells: y = allowed, n = do not, c = allowed with care, u = the announcement does not say.
+const uses: [string, string, string[]][] = [
+  ['ดื่ม ทำอาหาร หุงข้าว', 'Drink, cook, make rice', ['y', 'n', 'n', 'n']],
+  ['ล้างผักผลไม้', 'Wash fruit and vegetables', ['y', 'n', 'n', 'n']],
+  ['ให้สัตว์เลี้ยงกิน', 'Give to pets', ['y', 'n', 'n', 'n']],
+  ['อาบน้ำ ซักผ้า ล้างจาน', 'Bathe, wash clothes and dishes', ['y', 'c', 'u', 'n']],
+  ['รดผักและต้นไม้', 'Water vegetables and plants', ['y', 'u', 'n', 'n']],
+];
+const c = th ? {
+  title: 'น้ำมีสารหนูใช้ทำอะไรได้บ้าง — ดื่ม ต้ม อาบ รดผัก', desc: 'ใส่ผลตรวจสารหนู แล้วดูว่าน้ำใช้ทำอะไรได้ ตามแนวทางกรมอนามัย ต้มน้ำไม่ช่วยกำจัดสารหนู พร้อมเบอร์แจ้งหน่วยงาน',
+  h1: 'น้ำนี้ใช้ทำอะไรได้บ้าง', lead: 'ต้มน้ำหรือเติมคลอรีน ไม่ช่วยกำจัดสารหนู ดูจากผลตรวจเท่านั้น เพราะสารหนูไม่มีสี กลิ่น หรือรส',
+  calcH: 'ใส่ผลตรวจสารหนูของน้ำ', val: 'ค่าสารหนู (As)', unit: 'หน่วย', ph: 'เช่น 0.015', bad: 'ใส่เป็นตัวเลข เช่น 0.015',
+  hint: 'ดูจากใบรายงานผลแล็บ ไม่มีผลตรวจ? ถามเทศบาล อบต. หรือ รพ.สต.', hi: 'ระดับของคุณ',
+  tableH: 'ใช้ได้หรือไม่ แยกตามระดับ', use: 'การใช้น้ำ', unitS: 'มก./ล.',
+  levels: [['ระดับ 1', 'ไม่เกิน 0.010'], ['ระดับ 2', 'เกิน 0.010 – 0.099'], ['ระดับ 3', '0.100 – 0.499'], ['ระดับ 4', '0.500 ขึ้นไป']],
+  cell: { y: 'ใช้ได้', n: 'ห้าม', c: 'ใช้ได้ แต่ระวังเด็กกลืนน้ำ', u: 'ประกาศไม่ได้ระบุ ถามเจ้าหน้าที่' } as Record<string, string>,
+  result: ['ไม่เกินเกณฑ์สารหนู ใช้ได้ตามปกติ (ค่านี้บอกเฉพาะสารหนู ไม่ใช่เชื้อโรคหรือสารอื่น)', 'ห้ามดื่ม ทำอาหาร ล้างผัก หรือให้สัตว์เลี้ยงกิน ใช้น้ำขวดที่มี อย. แทน อาบน้ำซักผ้าได้ แต่อย่าให้เด็กกลืนน้ำ', 'ห้ามดื่ม ทำอาหาร และห้ามรดผักหรือต้นไม้ เพราะสารหนูสะสมในดินและพืช', 'ห้ามใช้ทุกกิจกรรม รวมถึงอาบน้ำ ล้างจาน และซักผ้า'],
+  baby: 'เด็กเล็กและหญิงมีครรภ์ ไม่ควรดื่มหรือสัมผัสน้ำที่มีสารหนูเกินเกณฑ์',
+  worksH: 'วิธีไหนช่วยได้จริง', no: 'ไม่ช่วย', yes: 'ช่วยได้',
+  works: [['n', 'ต้มน้ำ', 'ฆ่าเชื้อโรคได้ แต่ไม่กำจัดสารหนู ยิ่งระเหยยิ่งเข้มข้น'], ['n', 'เติมคลอรีน', 'ฆ่าเชื้อโรค แต่ไม่กำจัดสารหนู'], ['n', 'ดูว่าน้ำใส', 'สารหนูไม่มีสี กลิ่น หรือรส'], ['y', 'เครื่องกรอง RO', 'ช่วยได้ถ้าออกแบบมาเพื่อกรองสารหนู ไม่ใช่ทุกเครื่อง ควรตรวจน้ำหลังกรอง']],
+  riverH: 'ถ้าเป็นน้ำจากแม่น้ำโดยตรง', riverP: 'กระทรวงสาธารณสุขแนะนำสำหรับแม่น้ำสาย เมื่อ 11 พ.ย. 2569 จนกว่าผลตรวจจะยืนยันว่าปลอดภัย',
+  river: ['ไม่ดื่ม ไม่ทำอาหาร ไม่หุงข้าว', 'ไม่ล้างผักผลไม้', 'ไม่ลงเล่นน้ำ', 'ไม่จับสัตว์น้ำมากิน'], riverLink: 'ดูผลตรวจสารพิษในแม่น้ำ',
+  faqH: 'สุขภาพและอาหาร',
+  faqs: [
+    ['อาการแบบไหนควรไปพบแพทย์', 'ได้รับมากในครั้งเดียว: คลื่นไส้ อาเจียน ปวดท้อง ท้องเสียรุนแรง ให้ไปโรงพยาบาลทันที สะสมนาน: ผิวมีจุดด่างเข้มหรือขาว ฝ่ามือฝ่าเท้าหนา ชาปลายมือปลายเท้า ให้พบแพทย์และเล่าว่าใช้น้ำจากที่ไหน'],
+    ['ต้องตรวจปัสสาวะไหม', 'ให้แพทย์ประเมินประวัติการสัมผัสก่อน หากจะตรวจ ควรงดอาหารทะเลราว 72 ชั่วโมงก่อนเก็บตัวอย่าง ยกเว้นกรณีฉุกเฉิน'],
+    ['ตั้งครรภ์หรือให้นมลูก', 'สารหนูผ่านรกไปถึงทารกได้ จึงควรหยุดใช้น้ำที่เกินเกณฑ์ ส่วนนมแม่พบสารหนูในระดับต่ำ ศูนย์พิษวิทยาศิริราชยังแนะนำให้นมแม่ต่อ'],
+    ['ปลาและผักในพื้นที่กินได้ไหม', 'ผลตรวจน้ำอย่างเดียวบอกไม่ได้ ต้องตรวจตัวอาหาร สอบถามสายด่วน อย. 1556 และทำตามประกาศเตือนในพื้นที่'],
+  ],
+  srcH: 'ที่มา', disc: 'สรุปจากประกาศและบทความของหน่วยงานด้านล่าง เป็นข้อมูลทั่วไป ไม่ใช่คำแนะนำทางการแพทย์ หากเจ้าหน้าที่ในพื้นที่แจ้งต่างจากนี้ ให้ทำตามเจ้าหน้าที่',
+} : {
+  title: 'What can you use water with arsenic for? Drinking, boiling, bathing, plants', desc: 'Enter an arsenic test result and see what the water can be used for, following Thailand’s Department of Health. Boiling does not remove arsenic.',
+  h1: 'What can I use this water for?', lead: 'Boiling or adding chlorine does not remove arsenic. Only a test can tell you, because arsenic has no colour, smell or taste.',
+  calcH: 'Enter your water’s arsenic result', val: 'Arsenic (As)', unit: 'Unit', ph: 'e.g. 0.015', bad: 'Enter a number, such as 0.015',
+  hint: 'It is on the lab report. No result? Ask your municipality or local health centre.', hi: 'Your level',
+  tableH: 'What is allowed at each level', use: 'Use', unitS: 'mg/L',
+  levels: [['Level 1', 'up to 0.010'], ['Level 2', 'over 0.010 – 0.099'], ['Level 3', '0.100 – 0.499'], ['Level 4', '0.500 or more']],
+  cell: { y: 'OK', n: 'Do not', c: 'OK, but keep children from swallowing it', u: 'Not stated, ask local officials' } as Record<string, string>,
+  result: ['Within the arsenic limit, so normal use is fine. This covers arsenic only, not germs or other substances.', 'Do not drink it, cook with it, wash vegetables in it or give it to pets. Use bottled water with a Thai FDA mark. Bathing and laundry are OK, but keep children from swallowing it.', 'Do not drink it or cook with it, and do not water vegetables or plants. Arsenic builds up in soil and crops.', 'Do not use it for anything, including bathing, dishes and laundry.'],
+  baby: 'Young children and pregnant women should not drink or touch water that is over the arsenic limit.',
+  worksH: 'What really helps', no: 'Does not help', yes: 'Can help',
+  works: [['n', 'Boiling', 'Kills germs but does not remove arsenic. Evaporation makes it stronger.'], ['n', 'Chlorine', 'Kills germs but does not remove arsenic.'], ['n', 'Checking it looks clear', 'Arsenic has no colour, smell or taste.'], ['y', 'RO filter', 'Works if it is designed for arsenic. Not every filter is, so test the filtered water.']],
+  riverH: 'If the water comes straight from a river', riverP: 'Ministry of Public Health advice for the Sai River, 11 Nov 2026, until tests confirm it is safe.',
+  river: ['Do not drink it or cook with it', 'Do not wash fruit or vegetables in it', 'Do not swim', 'Do not catch fish to eat'], riverLink: 'See river toxin results',
+  faqH: 'Health and food',
+  faqs: [
+    ['Which symptoms need a doctor?', 'After a large dose: nausea, vomiting, stomach pain or severe diarrhoea. Go to hospital at once. After long exposure: dark or pale skin patches, thick skin on palms and soles, or numb fingers and toes. See a doctor and say where your water comes from.'],
+    ['Do I need a urine test?', 'Let a doctor review your exposure first. If you are tested, avoid seafood for about 72 hours beforehand, unless it is an emergency.'],
+    ['Pregnant or breastfeeding?', 'Arsenic can cross the placenta, so stop using water that is over the limit. Levels in breast milk are low, and Siriraj Poison Control Center still recommends breastfeeding.'],
+    ['Are local fish and vegetables safe to eat?', 'A water test alone cannot tell you. The food itself must be tested. Ask the Thai FDA hotline, 1556, and follow local warnings.'],
+  ],
+  srcH: 'Sources', disc: 'Summarised from the announcements and articles below. This is general information, not medical advice. If local officials tell you something different, follow them.',
+};
+const sources = [
+  { n: 'กรุงเทพธุรกิจ — ประกาศกรมอนามัย 4 ระดับ', e: 'Bangkokbiznews: Department of Health’s four levels (Thai)', u: 'https://www.bangkokbiznews.com/news/news-update/1261261', w: ['18 พ.ย. 2569', '18 Nov 2026'] },
+  { n: 'The Nation — แนวทางกรมอนามัย (อังกฤษ)', e: 'The Nation: Department of Health guidance', u: 'https://www.nationthailand.com/news/general/40073642', w: ['18 พ.ย. 2569', '18 Nov 2026'] },
+  { n: 'Hfocus — ถามตอบ ศูนย์พิษวิทยาศิริราช', e: 'Hfocus: Siriraj Poison Control Center Q&A (Thai)', u: 'https://www.hfocus.org/content/2026/11/40306', w: ['18 พ.ย. 2569', '18 Nov 2026'] },
+  { n: 'Hfocus — คำแนะนำกระทรวงสาธารณสุข แม่น้ำสาย', e: 'Hfocus: Ministry of Public Health advice, Sai River (Thai)', u: 'https://www.hfocus.org/content/2026/11/40221', w: ['11 พ.ย. 2569', '11 Nov 2026'] },
+];
+const ico: Record<string, string> = { y: '✓', n: '✕', c: '!', u: '?' };
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/safety/"
+  jsonLd={{ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: th ? 'th-TH' : 'en', mainEntity: c.faqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }}>
+  <div class="wrap section safety">
+    <nav aria-label={d.breadcrumb} class="crumbs"><ol><li><a href={lurl(lang, '/')}>{d.home}</a></li><li aria-current="page">{c.h1}</li></ol></nav>
+    <h1>{c.h1}</h1>
+    <p class="lead">{c.lead}</p>
+
+    <form class="card calc" id="calc" novalidate data-results={JSON.stringify(c.result)} data-levels={JSON.stringify(c.levels)} data-bad={c.bad}>
+      <h2>{c.calcH}</h2>
+      <div class="calc-row">
+        <div class="calc-v"><label for="as-v">{c.val}</label><input id="as-v" type="text" inputmode="decimal" autocomplete="off" placeholder={c.ph} aria-describedby="as-err as-hint" /></div>
+        <div><label for="as-u">{c.unit}</label><select id="as-u"><option value="mg">{th ? 'มก./ล. (mg/L, ppm)' : 'mg/L (ppm)'}</option><option value="ug">{th ? 'ไมโครกรัม/ล. (µg/L, ppb)' : 'µg/L (ppb)'}</option></select></div>
+      </div>
+      <p class="field-error" id="as-err" role="alert"></p>
+      <p class="hint small muted" id="as-hint">{c.hint}</p>
+      <p class="calc-out" id="as-out" role="status" hidden></p>
+    </form>
+
+    <section aria-labelledby="lv-h">
+      <h2 id="lv-h">{c.tableH}</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="lv-h">
+        <table class="lv" id="lv">
+          <thead><tr><th scope="col">{c.use}</th>{c.levels.map(([a, b], i) => <th scope="col" data-l={i + 1}><strong>{a}</strong><span>{b} {c.unitS}</span><em hidden>▼ {c.hi}</em></th>)}</tr></thead>
+          <tbody>{uses.map(([a, b, cells]) => <tr><th scope="row">{th ? a : b}</th>{cells.map((x, i) => <td data-l={i + 1} class={`k-${x}`}><span class="k" aria-hidden="true">{ico[x]}</span>{c.cell[x]}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="notice"><strong>{c.baby}</strong></p>
+    </section>
+
+    <section aria-labelledby="wk-h">
+      <h2 id="wk-h">{c.worksH}</h2>
+      <ul class="works">{c.works.map(([k, h, p]) => <li class={`card k-${k}`}><span class="k big" aria-hidden="true">{ico[k]}</span><div><h3>{h}</h3><p class="verdict">{k === 'y' ? c.yes : c.no}</p><p class="small">{p}</p></div></li>)}</ul>
+    </section>
+
+    <section aria-labelledby="rv-h">
+      <h2 id="rv-h">{c.riverH}</h2>
+      <p class="muted">{c.riverP}</p>
+      <ul class="rv">{c.river.map((x) => <li class="k-n"><span class="k" aria-hidden="true">✕</span>{x}</li>)}</ul>
+      <p><a class="btn secondary" href={lurl(lang, '/toxic/')}>{c.riverLink} →</a></p>
+    </section>
+
+    <section aria-labelledby="hf-h">
+      <h2 id="hf-h">{c.faqH}</h2>
+      <div class="qa">{c.faqs.map(([q, a]) => <details class="card"><summary>{q}</summary><p>{a}</p></details>)}</div>
+    </section>
+
+    <Contacts lang={lang} />
+
+    <section aria-labelledby="src-h">
+      <h2 id="src-h">{c.srcH}</h2>
+      <p class="small muted">{c.disc}</p>
+      <ul class="small">{sources.map((s) => <li><a href={s.u} target="_blank" rel="noopener noreferrer">{th ? s.n : s.e} ↗</a> <span class="muted">{s.w[th ? 0 : 1]}</span></li>)}</ul>
+    </section>
+  </div>
+</Base>
+<script>
+  import { arsenicLevel, parseResult } from '../../lib/arsenic';
+  const form = document.getElementById('calc') as HTMLFormElement;
+  const v = document.getElementById('as-v') as HTMLInputElement, u = document.getElementById('as-u') as HTMLSelectElement;
+  const err = document.getElementById('as-err')!, out = document.getElementById('as-out')!;
+  const results = JSON.parse(form.dataset.results!) as string[], levels = JSON.parse(form.dataset.levels!) as string[][];
+  const update = () => {
+    const n = v.value.trim() ? parseResult(v.value, u.value as 'mg' | 'ug') : null;
+    const bad = !!v.value.trim() && n === null;
+    err.textContent = bad ? form.dataset.bad! : '';
+    v.setAttribute('aria-invalid', String(bad));
+    const l = n === null ? 0 : arsenicLevel(n);
+    out.hidden = !l;
+    out.className = `calc-out r${l}`;
+    out.replaceChildren(...(l ? [Object.assign(document.createElement('strong'), { textContent: levels[l - 1][0] }), ` ${results[l - 1]}`] : []));
+    document.querySelectorAll<HTMLElement>('#lv [data-l]').forEach((el) => {
+      const on = +el.dataset.l! === l;
+      el.classList.toggle('on', on);
+      const tag = el.querySelector('em');
+      if (tag) tag.hidden = !on;
+    });
+  };
+  v.addEventListener('input', update);
+  u.addEventListener('change', update);
+  form.addEventListener('submit', (e) => { e.preventDefault(); update(); });
+</script>
+<style>
+  .safety > section, .safety > .calc { margin-top: var(--sp-6); }
+  .lead { font-size: var(--fs-lg); max-width: 60ch; }
+  .calc { max-width: 720px; } .calc label { font-weight: 600; display: block; margin-bottom: 6px; }
+  .calc-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+  .hint { margin: var(--sp-2) 0 0; }
+  .calc-out { margin: var(--sp-4) 0 0; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); border-left: 5px solid var(--lvl-confirmed); background: var(--lvl-confirmed-bg); animation: rise 0.225s var(--ease); }
+  .calc-out.r1 { border-color: var(--lvl-ok); background: var(--lvl-ok-bg); } .calc-out.r2 { border-color: var(--lvl-watch); background: var(--lvl-watch-bg); }
+  .lv { min-width: 720px; table-layout: fixed; }
+  .lv th { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--text); vertical-align: bottom; }
+  .lv thead span { display: block; font-weight: 400; color: var(--muted); } .lv em { font-style: normal; color: var(--primary); }
+  .lv td, .lv thead [data-l] { transition: background 0.2s var(--ease); }
+  .lv .on { background: var(--primary-soft); box-shadow: inset 2px 0 var(--primary), inset -2px 0 var(--primary); }
+  .k { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font-weight: 700; margin-right: 8px; color: #fff; background: var(--kc); flex: none; }
+  .k-y { --kc: var(--lvl-ok); } .k-n { --kc: var(--lvl-confirmed); } .k-c { --kc: var(--lvl-watch); } .k-u { --kc: var(--muted); }
+  .k.big { width: 40px; height: 40px; font-size: 1.2rem; margin: 0; }
+  .works { list-style: none; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+  .works li { display: flex; gap: var(--sp-3); padding: var(--sp-4); } .works h3, .works p { margin: 0; } .verdict { font-weight: 700; color: var(--kc); }
+  .rv { list-style: none; padding: 0; display: grid; gap: var(--sp-2) var(--sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); } .rv li { display: flex; align-items: center; font-weight: 600; }
+  .qa { display: grid; gap: var(--sp-2); max-width: 780px; } .qa .card { padding: 0; }
+  .qa summary { cursor: pointer; font-weight: 600; padding: var(--sp-3) var(--sp-4); min-height: var(--tap); } .qa p { margin: 0; padding: 0 var(--sp-4) var(--sp-4); }
+  @media (max-width: 560px) { .calc-row { grid-template-columns: 1fr; } .lv { min-width: 640px; } .lv thead th:first-child, .lv tbody th { position: sticky; left: 0; background: var(--surface); width: 116px; } }
+</style>

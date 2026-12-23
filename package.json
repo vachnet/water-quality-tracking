@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "fetch-data": "node scripts/fetch-reports.mjs",
-    "build": "node scripts/fetch-reports.mjs && astro build",
+    "fetch-data": "node scripts/fetch-reports.mjs && node scripts/fetch-water-now.mjs",
+    "build": "npm run fetch-data && astro build",
     "preview": "astro preview",
     "check": "astro check",
     "scout": "node scripts/scout.mjs",
-    "scout:ingest": "node scripts/scout-ingest.mjs --seed"
+    "scout:ingest": "node scripts/scout-ingest.mjs --seed",
+    "update-open-data": "node scripts/update-open-data.mjs",
+    "test": "node --experimental-strip-types --test scripts/open-data.test.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-thai": "^5.3.0",

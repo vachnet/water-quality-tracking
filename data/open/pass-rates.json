@@ -1,0 +1,313 @@
+{
+ "year": 2568,
+ "provinces": {
+  "chiang-rai": [
+   59,
+   144
+  ],
+  "chiang-mai": [
+   27,
+   134
+  ],
+  "nan": [
+   24,
+   89
+  ],
+  "phayao": [
+   11,
+   56
+  ],
+  "phrae": [
+   8,
+   34
+  ],
+  "mae-hong-son": [
+   17,
+   55
+  ],
+  "lampang": [
+   15,
+   59
+  ],
+  "lamphun": [
+   4,
+   73
+  ],
+  "tak": [
+   31,
+   110
+  ],
+  "phitsanulok": [
+   27,
+   139
+  ],
+  "phetchabun": [
+   16,
+   233
+  ],
+  "sukhothai": [
+   24,
+   96
+  ],
+  "uttaradit": [
+   24,
+   87
+  ],
+  "kamphaeng-phet": [
+   17,
+   123
+  ],
+  "chainat": [
+   16,
+   66
+  ],
+  "nakhon-sawan": [
+   41,
+   158
+  ],
+  "phichit": [
+   52,
+   240
+  ],
+  "uthai-thani": [
+   14,
+   76
+  ],
+  "nakhon-nayok": [
+   15,
+   62
+  ],
+  "nonthaburi": [
+   87,
+   113
+  ],
+  "pathum-thani": [
+   98,
+   144
+  ],
+  "ayutthaya": [
+   51,
+   190
+  ],
+  "lopburi": [
+   41,
+   162
+  ],
+  "saraburi": [
+   24,
+   113
+  ],
+  "sing-buri": [
+   10,
+   67
+  ],
+  "ang-thong": [
+   15,
+   33
+  ],
+  "kanchanaburi": [
+   38,
+   141
+  ],
+  "nakhon-pathom": [
+   50,
+   178
+  ],
+  "prachuap-khiri-khan": [
+   45,
+   127
+  ],
+  "phetchaburi": [
+   17,
+   44
+  ],
+  "ratchaburi": [
+   19,
+   96
+  ],
+  "samut-songkhram": [
+   1,
+   20
+  ],
+  "samut-sakhon": [
+   17,
+   60
+  ],
+  "suphan-buri": [
+   25,
+   115
+  ],
+  "chanthaburi": [
+   43,
+   113
+  ],
+  "chachoengsao": [
+   25,
+   87
+  ],
+  "chonburi": [
+   54,
+   143
+  ],
+  "trat": [
+   18,
+   66
+  ],
+  "prachinburi": [
+   11,
+   90
+  ],
+  "rayong": [
+   34,
+   91
+  ],
+  "samut-prakan": [
+   140,
+   163
+  ],
+  "sa-kaeo": [
+   38,
+   130
+  ],
+  "kalasin": [
+   23,
+   87
+  ],
+  "khon-kaen": [
+   29,
+   120
+  ],
+  "maha-sarakham": [
+   28,
+   109
+  ],
+  "roi-et": [
+   17,
+   130
+  ],
+  "nakhon-phanom": [
+   9,
+   67
+  ],
+  "bueng-kan": [
+   17,
+   52
+  ],
+  "loei": [
+   16,
+   91
+  ],
+  "sakon-nakhon": [
+   21,
+   117
+  ],
+  "nong-khai": [
+   15,
+   41
+  ],
+  "nong-bua-lamphu": [
+   6,
+   48
+  ],
+  "udon-thani": [
+   50,
+   157
+  ],
+  "chaiyaphum": [
+   9,
+   87
+  ],
+  "nakhon-ratchasima": [
+   39,
+   182
+  ],
+  "buriram": [
+   25,
+   129
+  ],
+  "surin": [
+   23,
+   106
+  ],
+  "mukdahan": [
+   7,
+   54
+  ],
+  "yasothon": [
+   6,
+   49
+  ],
+  "si-sa-ket": [
+   7,
+   119
+  ],
+  "amnat-charoen": [
+   7,
+   46
+  ],
+  "ubon-ratchathani": [
+   12,
+   177
+  ],
+  "krabi": [
+   2,
+   69
+  ],
+  "chumphon": [
+   13,
+   73
+  ],
+  "nakhon-si-thammarat": [
+   30,
+   168
+  ],
+  "phang-nga": [
+   2,
+   39
+  ],
+  "phuket": [
+   2,
+   15
+  ],
+  "ranong": [
+   3,
+   21
+  ],
+  "surat-thani": [
+   5,
+   113
+  ],
+  "trang": [
+   27,
+   127
+  ],
+  "narathiwat": [
+   3,
+   32
+  ],
+  "pattani": [
+   14,
+   71
+  ],
+  "phatthalung": [
+   11,
+   77
+  ],
+  "yala": [
+   9,
+   41
+  ],
+  "songkhla": [
+   12,
+   92
+  ],
+  "satun": [
+   3,
+   31
+  ],
+  "bangkok": [
+   23,
+   385
+  ]
+ }
+}

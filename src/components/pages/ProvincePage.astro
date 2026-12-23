@@ -2,6 +2,9 @@
 import Base from '../../layouts/Base.astro';
 import Explorer from '../Explorer.astro';
 import ToxicSection from '../toxic/ProvinceSection.astro';
+import WaterNow from '../safety/WaterNow.astro';
+import Tools from '../safety/Tools.astro';
+import Contacts from '../safety/Contacts.astro';
 import { measurementsByProvince } from '../../lib/toxic';
 import { PROVINCES, type Province } from '../../lib/provinces';
 import { reportsByProvince, countBySource } from '../../lib/data';
@@ -79,6 +82,9 @@ const copy = {
     )}
 
     <ToxicSection lang={lang} province={province.slug} />
+    <WaterNow lang={lang} province={province.slug} />
+    <div class="prov-tools"><Tools lang={lang} province={province.slug} /></div>
+    <Contacts lang={lang} province={province.slug} />
 
     <h2 class="near-h">{copy.near}</h2>
     <ul class="near">{near.map((p) => <li><a class="btn secondary small" href={lurl(lang, `/province/${p.slug}/`)}>{lang === 'en' ? p.nameEn : p.name}</a></li>)}</ul>
@@ -87,6 +93,7 @@ const copy = {
 <style>
   .prov-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3); margin-bottom: var(--sp-4); }
   .prov-head .lead { margin: 0; }
+  .prov-tools { margin: var(--sp-6) 0; }
   .near-h { margin-top: var(--sp-6); font-size: var(--fs-lg); }
   .near { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--sp-2); }
   @media (max-width: 860px) { .header-only { display: none; } }

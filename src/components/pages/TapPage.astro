@@ -1,0 +1,170 @@
+---
+import Base from '../../layouts/Base.astro';
+import { t, lurl, type Lang } from '../../lib/i18n';
+import { DATASETS, VILLAGE_NEWS, passAll, passFor, passYear, pick, tapPlants, tapProvinces, villageProvinces } from '../../lib/safety';
+import { PROVINCES, provinceBySlug, provinceName } from '../../lib/provinces';
+import { beYear, fmtDate } from '../../lib/format';
+import { url } from '../../lib/url';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const th = lang === 'th';
+const sorted = [...PROVINCES].sort((a, b) => provinceName(a, lang).localeCompare(provinceName(b, lang), lang));
+const yr = beYear(passYear, lang);
+const pctAll = Math.round((passAll.ok / passAll.n) * 100);
+const vNames = villageProvinces.map((s) => provinceName(provinceBySlug(s), lang)).join(', ');
+const c = th ? {
+  title: 'ตรวจน้ำประปา — ที่ไหนได้รับรองน้ำประปาดื่มได้ และผลตรวจประปาหมู่บ้าน', desc: `เลือกจังหวัดเพื่อดูระบบประปาที่กรมอนามัยรับรองดื่มได้ ${tapPlants.length} แห่ง และผลแล็บประปาหมู่บ้าน`,
+  h1: 'ตรวจน้ำประปาในจังหวัดของคุณ', lead: 'ดูระบบประปาที่กรมอนามัยรับรอง และผลแล็บประปาหมู่บ้านที่เปิดเผย', prov: 'จังหวัด', all: 'ทั้งประเทศ',
+  certH: 'ระบบประปาที่ได้รับรอง “น้ำประปาดื่มได้”', certN: `${tapPlants.length} แห่งใน ${tapProvinces} จังหวัด เลือกจังหวัดเพื่อดูรายชื่อ`, until: 'รับรองถึง', noCert: 'ไม่พบระบบประปาที่ได้รับรองในทะเบียนของจังหวัดนี้ ไม่ได้แปลว่าน้ำไม่ปลอดภัย ให้ถามผลตรวจจากผู้ผลิตน้ำ',
+  warn: 'ใบรับรองไม่ใช่ผลตรวจของวันนี้ เช่น ประปาแม่สายได้รับรอง ก.ย. 2569 แต่ต้องหยุดผลิตเมื่อ 5 พ.ย. 2569 เพราะน้ำดิบขุ่นมาก', warnL: 'อ่านข่าว',
+  passH: `ตัวอย่างน้ำบริโภคที่ผ่านเกณฑ์ ${yr}`, passS: 'ผ่าน {ok} จาก {n} ตัวอย่าง', passN: 'เป็นตัวอย่างที่กรมอนามัยเก็บตรวจ ไม่ได้สุ่มแทนทั้งจังหวัด รวมน้ำประปา น้ำบาดาล และแหล่งอื่น',
+  vH: 'ผลแล็บประปาหมู่บ้าน', vP: `กรมอนามัยเปิดผลรายหมู่บ้านเฉพาะ ${villageProvinces.length} จังหวัด: ${vNames}`, only: 'เฉพาะที่ไม่ผ่านด้านเคมี (โลหะหนัก ฟลูออไรด์ ฯลฯ)', q: 'ค้นหาหมู่บ้าน ตำบล หรืออำเภอ',
+  count: '{n} ผลตรวจ', more: 'แสดงเพิ่ม', none: 'ไม่มีผลตรวจที่ตรงกับตัวเลือก', noOpen: 'จังหวัดนี้ยังไม่มีผลแล็บประปาหมู่บ้านที่เปิดเผย ถามผลตรวจล่าสุดได้ที่ อบต. เทศบาล หรือ รพ.สต.', fail: 'โหลดผลตรวจไม่สำเร็จ ลองรีเฟรชหน้านี้',
+  chem: 'เคมี', phys: 'กายภาพ', bact: 'เชื้อโรค', ok: 'ผ่าน', bad: 'ไม่ผ่าน', na: 'ไม่ระบุ', lim: 'เกณฑ์', subs: ['สารหนู', 'ตะกั่ว', 'แมงกานีส', 'ฟลูออไรด์', 'เหล็ก'], fy: 'ปีงบ', sub: 'ต.', dist: 'อ.', hidden: 'ไม่ระบุจุด',
+  vNote: 'ผ่านหรือไม่ผ่านเป็นผลตัดสินของกรมอนามัย ค่าหน่วย มก./ล. บางแห่งไม่ผ่านเพราะสารอื่นที่ไม่ได้แสดง ND = ตรวจไม่พบ เราตัดชื่อบุคคลและบ้านเลขที่ออก ไม่ผ่านด้านเชื้อโรค: ต้มน้ำช่วยได้ ไม่ผ่านด้านเคมี: ต้มไม่ช่วย',
+  newsH: 'พบในข่าว', newsP: 'ผลตรวจที่ข่าวรายงาน ยังไม่มีในข้อมูลเปิดของหน่วยงาน', as: 'สารหนู', x: (n: number) => `${n} เท่าของเกณฑ์`, src: 'ที่มา', safe: 'น้ำนี้ใช้ทำอะไรได้บ้าง', limits: 'เกณฑ์น้ำบริโภค กรมอนามัย', ds: 'ชุดข้อมูล', js: 'ต้องเปิด JavaScript เพื่อเลือกจังหวัด หรือดูในหน้ารายจังหวัด',
+} : {
+  title: 'Check tap water in Thailand: certified supplies and village test results', desc: `Choose a province to see ${tapPlants.length} tap water supplies certified drinkable by the Department of Health, and village tap water lab results.`,
+  h1: 'Check tap water in your province', lead: 'See which supplies the Department of Health has certified, and the village lab results it has published.', prov: 'Province', all: 'All of Thailand',
+  certH: 'Supplies certified “drinkable tap water”', certN: `${tapPlants.length} supplies in ${tapProvinces} provinces. Choose a province to see them.`, until: 'Certified until', noCert: 'The register lists no certified supply in this province. That does not mean the water is unsafe. Ask your supplier for test results.',
+  warn: 'A certificate is not a test from today. Mae Sai was certified in September 2026 but stopped production on 5 November because the river water was too muddy.', warnL: 'Read the news (Thai)',
+  passH: `Drinking water samples that passed, ${yr}`, passS: '{ok} of {n} samples passed', passN: 'These are samples the Department of Health chose to test, not a random survey. They include tap water, groundwater and other sources.',
+  vH: 'Village tap water lab results', vP: `The Department of Health publishes village results for only ${villageProvinces.length} provinces: ${vNames}.`, only: 'Only samples that failed on chemicals (metals, fluoride and others)', q: 'Search village, subdistrict or district (in Thai)',
+  count: '{n} results', more: 'Show more', none: 'No results match.', noOpen: 'No village results are published for this province. Ask your municipality or local health centre for the latest test.', fail: 'The results could not be loaded. Try refreshing the page.',
+  chem: 'Chemicals', phys: 'Appearance', bact: 'Germs', ok: 'Pass', bad: 'Fail', na: 'Not given', lim: 'limit', subs: ['Arsenic', 'Lead', 'Manganese', 'Fluoride', 'Iron'], fy: 'Fiscal year', sub: '', dist: '', hidden: 'Point not shown',
+  vNote: 'Pass and fail are the Department of Health’s own verdicts. Values are in mg/L. Some fail because of substances not shown here. ND means not detected. We removed personal names and house numbers. Failed on germs: boiling helps. Failed on chemicals: boiling does not.',
+  newsH: 'Reported in the news', newsP: 'Results reported by news outlets that are not in the open government data.', as: 'Arsenic', x: (n: number) => `${n}× the limit`, src: 'Source', safe: 'What can I use this water for?', limits: 'Department of Health drinking water limits (Thai)', ds: 'Dataset', js: 'Choosing a province needs JavaScript. You can also open a province page.',
+};
+const byProv = sorted.map((p) => ({ p, list: tapPlants.filter((x) => x.p === p.slug), pass: passFor(p.slug) }));
+const S = { chem: c.chem, phys: c.phys, bact: c.bact, ok: c.ok, bad: c.bad, na: c.na, lim: c.lim, subs: c.subs, fy: c.fy, sub: c.sub, dist: c.dist, hidden: c.hidden, count: c.count, passS: c.passS, none: c.none, noOpen: c.noOpen, fail: c.fail, off: th ? 0 : 543, provs: villageProvinces, all: passAll,
+  pass: Object.fromEntries(byProv.filter((x) => x.pass).map((x) => [x.p.slug, x.pass])), names: Object.fromEntries(sorted.map((p) => [p.slug, provinceName(p, lang)])) };
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/tap-water/">
+  <div class="wrap section tap" id="tap" data-src={url('/data/village.json')} data-s={JSON.stringify(S)}>
+    <nav aria-label={d.breadcrumb} class="crumbs"><ol><li><a href={lurl(lang, '/')}>{d.home}</a></li><li aria-current="page">{c.h1}</li></ol></nav>
+    <h1>{c.h1}</h1>
+    <p class="lead muted">{c.lead}</p>
+    <div class="tp-pick"><label for="tp-prov">{c.prov}</label><select id="tp-prov"><option value="">{c.all}</option>{sorted.map((p) => <option value={p.slug}>{provinceName(p, lang)}</option>)}</select></div>
+    <noscript><p class="notice">{c.js}</p></noscript>
+
+    <div class="tp-top">
+      <section class="card" aria-labelledby="ct-h">
+        <h2 id="ct-h">{c.certH}</h2>
+        <p id="tp-all">{c.certN}</p>
+        {byProv.map(({ p, list }) => (
+          <div class="tp-p" data-p={p.slug} hidden>
+            {list.length ? <ul class="tp-list">{list.map((x) => <li><span class="tick" aria-hidden="true">✓</span><span><span lang="th">{x.name}</span><small class="muted">{c.until} {fmtDate(x.to, lang)}</small></span></li>)}</ul> : <p>{c.noCert}</p>}
+          </div>
+        ))}
+        <p class="notice">{c.warn} <a href="https://www.thaipbs.or.th/news/content/573022" target="_blank" rel="noopener noreferrer">{c.warnL} ↗</a></p>
+        <p class="small muted">{c.src}: <a href={DATASETS.tap} target="_blank" rel="noopener noreferrer">{th ? 'กรมอนามัย' : 'Department of Health'} ↗</a></p>
+      </section>
+      <section class="card" aria-labelledby="ps-h">
+        <h2 id="ps-h">{c.passH}</h2>
+        <p class="tp-num"><span id="ps-pct">{pctAll}%</span></p>
+        <div class="tp-bar" data-draw aria-hidden="true"><i id="ps-bar" style={`width:${pctAll}%`}></i></div>
+        <p id="ps-txt" aria-live="polite">{c.passS.replace('{ok}', passAll.ok.toLocaleString('en')).replace('{n}', passAll.n.toLocaleString('en'))}</p>
+        <p class="small muted">{c.passN} <a href={DATASETS.pass} target="_blank" rel="noopener noreferrer">{c.ds} ↗</a></p>
+      </section>
+    </div>
+
+    <section aria-labelledby="v-h" class="tp-v">
+      <h2 id="v-h">{c.vH}</h2>
+      <p class="muted">{c.vP}</p>
+      <div class="tp-filters">
+        <div><label for="v-q">{c.q}</label><input id="v-q" type="search" autocomplete="off" /></div>
+        <label class="chk"><input id="v-only" type="checkbox" checked /> <span>{c.only}</span></label>
+      </div>
+      <p id="v-count" role="status" class="small"></p>
+      <ul class="v-list" id="v-list"></ul>
+      <p><button class="btn secondary" id="v-more" type="button" hidden>{c.more}</button></p>
+      <p class="small muted">{c.vNote} <a href={DATASETS.village} target="_blank" rel="noopener noreferrer">{c.ds} ↗</a> · <a href={DATASETS.limits} target="_blank" rel="noopener noreferrer">{c.limits} ↗</a></p>
+      <p><a class="btn" href={lurl(lang, '/safety/')}>{c.safe} →</a></p>
+    </section>
+
+    <section aria-labelledby="n-h">
+      <h2 id="n-h">{c.newsH}</h2>
+      <p class="muted">{c.newsP}</p>
+      <ul class="v-list">
+        {VILLAGE_NEWS.map((x) => (
+          <li class="v-card bad">
+            <h3>{pick(x.place, lang)}</h3>
+            <p class="small muted">{provinceName(provinceBySlug(x.province), lang)} · {pick(x.kind, lang)} · {fmtDate(x.when, lang)}</p>
+            <p><strong>{c.as} {x.arsenic} mg/L</strong> · {c.x(+(x.arsenic / 0.01).toFixed(1))} (≤ 0.01)</p>
+            <p class="small"><a href={x.url} target="_blank" rel="noopener noreferrer">{c.src}: {x.src} ↗</a> <span class="muted">{fmtDate(x.date, lang)}</span></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+<script>
+  import type { VillageSample } from '../../lib/safety';
+  const root = document.getElementById('tap')!;
+  const S = JSON.parse(root.dataset.s!);
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const prov = $<HTMLSelectElement>('tp-prov'), q = $<HTMLInputElement>('v-q'), only = $<HTMLInputElement>('v-only'), list = $('v-list'), more = $<HTMLButtonElement>('v-more');
+  const LIMIT: [keyof VillageSample, string][] = [['as', '0.01'], ['pb', '0.01'], ['mn', '0.3'], ['f', '0.7'], ['fe', '0.5']];
+  const PAGE = 24;
+  let rows: VillageSample[] | undefined, shown = PAGE, failed = false;
+  const el = (tag: string, cls = '', text = '') => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+  const card = (r: VillageSample) => {
+    const li = el('li', `v-card ${r.chem === 0 ? 'bad' : ''}`);
+    const h = el('h3', '', r.place || S.hidden); if (r.place) h.lang = 'th';
+    const where = el('p', 'small muted'); const w = el('span', '', `${S.sub}${r.sub} ${S.dist}${r.dist}`); w.lang = 'th';
+    where.append(w, ` · ${S.names[r.p]} · ${S.fy} ${r.y - S.off}`);
+    const v = el('p', 'v-verdicts');
+    for (const k of ['chem', 'bact', 'phys'] as const) v.append(el('span', `vd ${r[k] === 0 ? 'no' : r[k] === 1 ? 'yes' : ''}`, `${r[k] === 0 ? '✕' : r[k] === 1 ? '✓' : '–'} ${S[k]}: ${r[k] === 0 ? S.bad : r[k] === 1 ? S.ok : S.na}`));
+    const dl = el('dl', 'v-vals');
+    LIMIT.forEach(([k, lim], i) => { const box = el('div'); box.append(el('dt', '', S.subs[i]), el('dd', '', String(r[k] || '–')), el('small', 'muted', `${S.lim} ${lim}`)); dl.append(box); });
+    li.append(h, where, v, dl);
+    return li;
+  };
+  const render = () => {
+    const p = prov.value, needle = q.value.trim();
+    if (!rows) { $('v-count').textContent = failed ? S.fail : ''; return; }
+    const covered = !p || S.provs.includes(p);
+    const hit = rows.filter((r) => (!p || r.p === p) && (!only.checked || r.chem === 0) && (!needle || `${r.place} ${r.sub} ${r.dist}`.includes(needle)));
+    $('v-count').textContent = !covered ? S.noOpen : hit.length ? S.count.replace('{n}', hit.length.toLocaleString('en')) : S.none;
+    list.replaceChildren(...hit.slice(0, shown).map(card));
+    more.hidden = hit.length <= shown;
+  };
+  const province = () => {
+    const p = prov.value, r = p ? S.pass[p] : S.all;
+    root.querySelectorAll<HTMLElement>('.tp-p').forEach((x) => (x.hidden = x.dataset.p !== p));
+    $('tp-all').hidden = !!p;
+    const pct = r ? Math.round((r.ok / r.n) * 100) : null;
+    $('ps-pct').textContent = pct === null ? '–' : `${pct}%`;
+    $('ps-bar').style.width = `${pct ?? 0}%`;
+    $('ps-txt').textContent = r ? S.passS.replace('{ok}', r.ok.toLocaleString('en')).replace('{n}', r.n.toLocaleString('en')) : S.na;
+  };
+  const reset = () => { shown = PAGE; render(); };
+  const want = new URLSearchParams(location.search).get('province');
+  if (want && S.names[want]) prov.value = want;
+  prov.addEventListener('change', () => { province(); reset(); const u = new URL(location.href); prov.value ? u.searchParams.set('province', prov.value) : u.searchParams.delete('province'); history.replaceState(null, '', u); });
+  q.addEventListener('input', reset);
+  only.addEventListener('change', reset);
+  more.addEventListener('click', () => { const from = shown; shown += PAGE; render(); const next = list.children[from] as HTMLElement | undefined; if (next) { next.tabIndex = -1; next.focus(); } });
+  province();
+  fetch(root.dataset.src!).then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((x) => { rows = x; }).catch(() => { failed = true; }).finally(render);
+</script>
+<style is:global>
+  .tap > section, .tp-top { margin-top: var(--sp-6); }
+  .tp-pick { max-width: 340px; } .tp-pick label, .tp-filters > div label { font-weight: 600; display: block; margin-bottom: 6px; }
+  .tp-top { display: grid; gap: var(--sp-4); grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .tp-top h2 { font-size: var(--fs-lg); }
+  .tp-list { list-style: none; padding: 0; margin: 0 0 var(--sp-3); max-height: 360px; overflow-y: auto; }
+  .tp-list li { display: flex; gap: var(--sp-3); padding: var(--sp-2) 0; border-bottom: 1px solid var(--border); } .tp-list li > span:last-child { display: grid; }
+  .tp-list .tick { color: var(--lvl-ok); font-weight: 700; animation: pop 0.225s var(--ease); }
+  .tp-num { font-size: 2.6rem; font-weight: 700; line-height: 1; margin: 0 0 var(--sp-3); font-variant-numeric: tabular-nums; }
+  .tp-bar { height: 14px; border-radius: 7px; background: var(--surface-3); overflow: hidden; margin-bottom: var(--sp-2); } .tp-bar i { display: block; height: 100%; background: var(--lvl-ok); transition: width 0.3s var(--ease); }
+  .tp-filters { display: grid; gap: var(--sp-3); max-width: 560px; margin-bottom: var(--sp-3); }
+  .chk { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; } .chk input { width: 20px; height: 20px; flex: none; accent-color: var(--primary); }
+  .v-list { list-style: none; padding: 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .v-card { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-4); animation: rise 0.225s var(--ease); min-width: 0; overflow-wrap: anywhere; } .v-card.bad { border-left: 5px solid var(--lvl-confirmed); }
+  .v-card h3 { font-size: var(--fs-md); margin: 0; } .v-card p { margin: 0 0 var(--sp-2); }
+  .v-verdicts { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); font-weight: 600; } .vd.no { color: var(--lvl-confirmed); } .vd.yes { color: var(--lvl-ok); }
+  .v-vals { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: var(--sp-2); margin: 0; } .v-vals dt { font-size: var(--fs-xs); color: var(--muted); } .v-vals dd { margin: 0; font-weight: 700; } .v-vals small { font-size: 0.72rem; }
+  @media (max-width: 860px) { .tp-top { grid-template-columns: minmax(0, 1fr); } }
+</style>

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Contacts from '../safety/Contacts.astro';
 import { abs } from '../../lib/url';
 import { t, lurl, lpath, type Lang } from '../../lib/i18n';
 interface Props { lang: Lang }
@@ -56,4 +57,5 @@ const c = {
     <ul>{c.care.map((x) => <li>{x}</li>)}</ul>
     <p><a class="btn accent big" href={lurl(lang, '/report/')}>{d.reportCtaLong}</a></p>
   </article>
+  <div class="wrap section"><Contacts lang={lang} /></div>
 </Base>
