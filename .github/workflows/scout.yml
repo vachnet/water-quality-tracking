@@ -38,11 +38,19 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # A manual run also publishes data/curated-reports.json as committed (items scouted on a laptop have no Firestore key).
+      - name: Upsert the committed curated data
+        if: github.event_name == 'workflow_dispatch'
+        run: node scripts/seed-curated.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # Without the API key nothing was extracted, so do not mark those articles as seen.
       - name: Save state and curated data
+        if: steps.scout.outputs.n == '0' || env.ANTHROPIC_API_KEY != ''
         run: |
           git add data/scout/state.json data/curated-reports.json
           git diff --cached --quiet && exit 0
           git config user.name "water-scout[bot]"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "scout: update curated sources and state"
-          git pull --rebase -q && git push -q
+          git pull --rebase --autostash -q && git push -q

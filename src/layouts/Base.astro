@@ -68,8 +68,7 @@ const switchHref = alternates ? lurl(other, path) : lurl(other, '/');
     )}
     {feed && <link rel="alternate" type="application/atom+xml" title={feed.title} href={feed.href} />}
     <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
-    <meta name="theme-color" content="#0a5c8f" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0a1620" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={OG_LOCALE[lang]} />
@@ -164,6 +163,15 @@ const switchHref = alternates ? lurl(other, path) : lurl(other, '/');
       const tick = () => document.querySelectorAll<HTMLTimeElement>('time[data-ago]').forEach((el) => (el.textContent = timeAgo(el.dateTime, lang)));
       tick();
       setInterval(tick, 60000);
+      // Data graphics ([data-draw]) draw themselves once, when first seen. Without JS they are simply static.
+      const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+      }));
+      document.querySelectorAll('[data-draw]').forEach((el) => io.observe(el));
+      // Phones: the nav scrolls sideways, so bring the current page's link into view.
+      const nav = document.querySelector<HTMLElement>('.main-nav');
+      const cur = nav?.querySelector<HTMLElement>('[aria-current]');
+      if (nav && cur) nav.scrollLeft = cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
     </script>
   </body>
 </html>
@@ -190,7 +198,8 @@ const switchHref = alternates ? lurl(other, path) : lurl(other, '/');
     .brand-tag { display: none; }
     .header-cta { display: none; }
     .main-nav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; margin: 0 -8px; width: calc(100% + 16px); }
-    .main-nav ul { padding: 4px 8px 8px; }
+    .main-nav { mask-image: linear-gradient(90deg, #000 calc(100% - 32px), transparent); } /* fade hints at more links */
+    .main-nav ul { width: max-content; padding: 4px 28px 8px 8px; }
     .main-nav a { white-space: nowrap; padding: 0 12px; }
   }
 

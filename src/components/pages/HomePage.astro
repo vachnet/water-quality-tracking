@@ -86,7 +86,7 @@ const strip = [
         <p class="lead">{copy.lead}</p>
         <div class="hero-cta">
           <a class="btn accent big" href={lurl(lang, '/report/')}>{d.reportCtaLong}</a>
-          <a class="btn ghost-light big" href="#map">{copy.seeMap} ↓</a>
+          <a class="btn secondary big" href="#map">{copy.seeMap} ↓</a>
         </div>
         {isDemo && <p class="notice demo">{d.demo}</p>}
       </div>
@@ -98,7 +98,7 @@ const strip = [
           </div>
         ))}
       </dl>
-      <p class="live small"><span class="pulse" aria-hidden="true"></span>{d.stats.updated} <time datetime={generatedAt} title={fmtDateTime(generatedAt, lang)} data-ago>{timeAgo(generatedAt, lang)}</time></p>
+      <p class="live small">{d.stats.updated} <time datetime={generatedAt} title={fmtDateTime(generatedAt, lang)} data-ago>{timeAgo(generatedAt, lang)}</time></p>
     </div>
   </section>
 
@@ -134,27 +134,21 @@ const strip = [
 </Base>
 
 <style>
-  .hero { position: relative; color: #fff; background: radial-gradient(1200px 400px at 85% -10%, rgb(14 143 184 / 0.55), transparent 60%), linear-gradient(160deg, var(--hero-1), var(--hero-2)); padding-block: var(--sp-5) var(--sp-4); }
-  .hero-in { display: grid; gap: var(--sp-4); }
+  .hero { position: relative; padding-block: var(--sp-6) var(--sp-4); }
+  .hero-in { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: var(--sp-3) var(--sp-6); }
   .hero h1 { font-size: clamp(1.7rem, 4.2vw, 2.5rem); margin: 0 0 var(--sp-2); max-width: 28ch; }
-  .hero .h1b { color: #9fe3ff; display: inline-block; }
-  .hero .lead { font-size: var(--fs-lg); max-width: 56ch; opacity: 0.92; margin-bottom: var(--sp-4); }
+  .hero .h1b { color: var(--primary); display: inline-block; }
+  .hero .lead { font-size: var(--fs-lg); max-width: 56ch; color: var(--muted); margin-bottom: var(--sp-4); }
   .hero-cta { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
-  .hero .btn.accent { background: #ff7a4d; color: #1d0a02; box-shadow: 0 6px 20px rgb(255 122 77 / 0.35); }
-  .hero .btn.accent:hover { background: #ff9670; color: #1d0a02; }
-  .btn.ghost-light { background: rgb(255 255 255 / 0.08); color: #fff; border-color: rgb(255 255 255 / 0.35); }
-  .btn.ghost-light:hover { background: rgb(255 255 255 / 0.16); color: #fff; }
   .demo { margin: var(--sp-3) 0 0; display: inline-block; }
-  .strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-3); margin: var(--sp-2) 0 0; }
-  .stat { background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.14); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); animation: rise 0.5s var(--ease) both; }
+  .strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); margin: 0; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--c, var(--primary)); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); animation: rise 0.3s var(--ease) both; }
   .stat:nth-child(2) { animation-delay: 60ms; } .stat:nth-child(3) { animation-delay: 120ms; } .stat:nth-child(4) { animation-delay: 180ms; }
-  .stat dt { font-size: var(--fs-xs); opacity: 0.85; font-weight: 600; }
+  .stat dt { font-size: var(--fs-xs); color: var(--muted); font-weight: 600; }
   .stat dd { margin: 0; display: grid; }
   .stat .num { font-size: 1.75rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .stat .sub { font-size: var(--fs-xs); opacity: 0.75; }
-  .stat.src-government { box-shadow: inset 3px 0 0 #9aa9ff; } .stat.src-news { box-shadow: inset 3px 0 0 #f6b35c; } .stat.src-community { box-shadow: inset 3px 0 0 #5fd3c4; }
-  .live { display: inline-flex; align-items: center; gap: 8px; margin: 0; opacity: 0.85; }
-  .pulse { width: 8px; height: 8px; border-radius: 50%; background: #62d49b; animation: pulse 2s infinite; --ok: #62d49b; }
+  .stat .sub { font-size: var(--fs-xs); color: var(--muted); }
+  .live { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); grid-column: 1 / -1; }
   .tx-strip-wrap { margin-top: var(--sp-4); }
   .map-sec { margin-top: var(--sp-4); }
   .more { margin: var(--sp-3) 0 0; font-weight: 600; }
@@ -170,7 +164,8 @@ const strip = [
   .faq details[open] summary::after { transform: rotate(45deg); }
   .faq p { margin: 0; padding: 0 var(--sp-5) var(--sp-4); color: var(--muted); }
   @media (max-width: 860px) {
-    .hero { padding-block: var(--sp-5) var(--sp-4); }
+    .hero { padding-block: var(--sp-4) 0; }
+    .hero-in { grid-template-columns: minmax(0, 1fr); }
     .hero .lead { font-size: var(--fs-md); }
     .hero-cta .btn.accent { display: none; } /* the sticky bottom bar is the one Report button on phones */
     .hero h1 { font-size: 1.6rem; }
