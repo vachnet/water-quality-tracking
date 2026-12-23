@@ -1,0 +1,152 @@
+---
+import Base from '../../layouts/Base.astro';
+import Contacts from '../safety/Contacts.astro';
+import { t, lurl, type Lang } from '../../lib/i18n';
+import { PROVINCES, provinceBySlug, provinceName } from '../../lib/provinces';
+import { DATASETS, pick, waterNow } from '../../lib/safety';
+import { LEVEL_LABEL, nowCopy } from '../../lib/waterNow';
+import { fmtDateTime } from '../../lib/format';
+import { url } from '../../lib/url';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const d = t(lang);
+const th = lang === 'th';
+const n = nowCopy[lang];
+const c = th ? {
+  title: 'น้ำในพื้นที่ของฉัน — ระดับแม่น้ำ สารพิษ น้ำประปา ใกล้คุณ', desc: 'ดูระดับแม่น้ำ ฝนตกหนัก จุดตรวจสารพิษ และน้ำประปาที่ได้รับรองใกล้คุณในหน้าเดียว',
+  h1: 'น้ำในพื้นที่ของฉัน', lead: 'แม่น้ำ ฝน สารพิษ และน้ำประปาใกล้คุณ ในหน้าเดียว', gps: 'ใช้ตำแหน่งปัจจุบัน', busy: 'กำลังหาตำแหน่ง…', or: 'หรือเลือกจังหวัด', pickP: 'เลือกจังหวัด', priv: 'ตำแหน่งใช้ในเครื่องของคุณเท่านั้น ไม่ส่งมาที่เว็บนี้',
+  denied: 'ไม่ได้รับอนุญาตให้ใช้ตำแหน่ง เลือกจังหวัดแทนได้', geoFail: 'หาตำแหน่งไม่ได้ ลองอีกครั้งหรือเลือกจังหวัด', out: 'ตำแหน่งอยู่นอกประเทศไทย กรุณาเลือกจังหวัด', fail: 'โหลดข้อมูลไม่สำเร็จ ลองรีเฟรชหน้านี้',
+  near: 'ใกล้ตำแหน่งของคุณ จังหวัด', in: 'จังหวัด', river: 'ระดับแม่น้ำ', rain: 'ฝนตกหนักใน 24 ชม.', noRain: 'ไม่มีสถานีใกล้เคียงที่ฝนเกิน 35 มม.', tox: 'จุดตรวจสารพิษในแม่น้ำ', noTox: 'ไม่มีจุดตรวจสารพิษในข้อมูลของเราใกล้ที่นี่ ไม่ได้แปลว่าน้ำปลอดภัย',
+  toxNote: 'ระยะทางโดยประมาณเป็นเส้นตรง จุดตรวจอาจอยู่คนละแม่น้ำกับที่คุณใช้', lv: { confirmed: '▲ เกินมาตรฐาน', watch: '◆ เฝ้าระวัง', ok: '● ไม่เกินมาตรฐาน' }, sampled: 'เก็บตัวอย่าง', tap: 'น้ำประปา',
+  tapN: '{n} ระบบได้รับรองน้ำประปาดื่มได้', tap0: 'ไม่พบระบบที่ได้รับรองในทะเบียน', passN: 'ตัวอย่างน้ำบริโภคผ่าน {ok} จาก {n}', vilN: 'มีผลแล็บประปาหมู่บ้าน {n} รายการ', tapL: 'ดูรายละเอียดน้ำประปา', items: 'ข่าวและรายงาน', newsN: 'ข่าว {n} · ประชาชนรายงาน {m}', provL: 'เปิดหน้าจังหวัด', km: 'กม.', safe: 'น้ำนี้ใช้ทำอะไรได้บ้าง', noRiver: 'ไม่มีสถานีวัดระดับน้ำใกล้ที่นี่',
+  natH: 'ที่ไหนน้ำสูงตอนนี้', natP: 'สถานีที่น้ำล้นตลิ่ง และจุดฝนตกหนักทั่วประเทศ', overN: 'ล้นตลิ่ง', highN: 'น้ำมาก', none: 'ไม่มีสถานีที่น้ำล้นตลิ่ง', upd: 'ดึงข้อมูลเมื่อ',
+} : {
+  title: 'Water in my area: river levels, toxins and tap water near you', desc: 'River levels, heavy rain, toxin test points and certified tap water near you, on one page.',
+  h1: 'Water in my area', lead: 'Rivers, rain, toxins and tap water near you, on one page.', gps: 'Use my location', busy: 'Finding you…', or: 'or choose a province', pickP: 'Choose a province', priv: 'Your location stays on your device. It is not sent to this site.',
+  denied: 'Location is turned off. Choose a province instead.', geoFail: 'Your location could not be found. Try again or choose a province.', out: 'You seem to be outside Thailand. Please choose a province.', fail: 'The data could not be loaded. Try refreshing the page.',
+  near: 'Near you, in', in: '', river: 'River level', rain: 'Heavy rain in 24 hours', noRain: 'No station nearby has recorded more than 35 mm.', tox: 'River toxin test points', noTox: 'We have no toxin test point near here. That does not mean the water is safe.',
+  toxNote: 'Distances are approximate and in a straight line. A test point may be on a different river from yours.', lv: { confirmed: '▲ Above the standard', watch: '◆ Watch', ok: '● Within the standard' }, sampled: 'Sampled', tap: 'Tap water',
+  tapN: '{n} supplies certified drinkable', tap0: 'No certified supply in the register', passN: '{ok} of {n} drinking water samples passed', vilN: '{n} village tap water results', tapL: 'See tap water details', items: 'News and reports', newsN: '{n} news · {m} community reports', provL: 'Open the province page', km: 'km', safe: 'What can I use this water for?', noRiver: 'No river station near here.',
+  natH: 'Where rivers are high now', natP: 'Stations over the bank, and heavy rain across Thailand.', overN: 'Over the bank', highN: 'High', none: 'No station is over the bank.', upd: 'Data loaded',
+};
+const over = waterNow.levels.filter((x) => x.level === 5), high = waterNow.levels.filter((x) => x.level === 4);
+const S = { ...c, bank: n.bank(0), levels: LEVEL_LABEL[lang], lang, stale: n.stale, advice: n.advice, names: Object.fromEntries(PROVINCES.map((p) => [p.slug, provinceName(p, lang)])), prov: lurl(lang, '/province/'), tapUrl: lurl(lang, '/tap-water/') };
+---
+<Base lang={lang} title={c.title} description={c.desc} path="/my-area/">
+  <div class="wrap section area" id="area" data-src={url('/data/area.json')} data-s={JSON.stringify(S)}>
+    <nav aria-label={d.breadcrumb} class="crumbs"><ol><li><a href={lurl(lang, '/')}>{d.home}</a></li><li aria-current="page">{c.h1}</li></ol></nav>
+    <h1>{c.h1}</h1>
+    <p class="lead muted">{c.lead}</p>
+    <div class="ar-pick">
+      <button class="btn" id="ar-gps" type="button">{c.gps}</button>
+      <div><label for="ar-prov">{c.or}</label><select id="ar-prov"><option value="">{c.pickP}</option>{[...PROVINCES].sort((a, b) => provinceName(a, lang).localeCompare(provinceName(b, lang), lang)).map((p) => <option value={p.slug}>{provinceName(p, lang)}</option>)}</select></div>
+    </div>
+    <p class="small muted">{c.priv}</p>
+    <p id="ar-msg" class="field-error" role="alert"></p>
+    <div id="ar-out" aria-live="polite"></div>
+
+    <section class="wnow" aria-labelledby="nat-h">
+      <h2 id="nat-h">{c.natH}</h2>
+      {!waterNow.fetchedAt ? <p class="notice info">{n.down} <a href={DATASETS.river} target="_blank" rel="noopener noreferrer">ThaiWater ↗</a></p> : (
+        <>
+          <p class="notice err wn-stale" data-fetched={waterNow.fetchedAt} hidden>{n.stale}</p>
+          <p class="muted">{c.natP}</p>
+          <p class="ar-tot"><span class="t5"><strong>{over.length}</strong> {c.overN}</span><span class="t4"><strong>{high.length}</strong> {c.highN}</span><span class="tr"><strong>{waterNow.rain.length}</strong> {c.rain}</span></p>
+          {over.length === 0 && <p>{c.none}</p>}
+          <ul class="wn-list">
+            {over.slice(0, 12).map((x) => <li class="wn l5"><span class="wn-g" aria-hidden="true"><i style="height:100%"></i></span><span><strong lang="th">{x.river || x.name}</strong><small class="muted">{x.river && <><span lang="th">{x.name}</span> · </>}{pick(x.amphoe, lang)}, {provinceName(provinceBySlug(x.p), lang)}</small><span class="wn-l">{LEVEL_LABEL[lang][5]} · {n.bank(x.pct)}</span><small class="muted">{fmtDateTime(x.at, lang)}</small></span></li>)}
+            {waterNow.rain.slice(0, 6).map((x) => <li class="wn rain"><span class="ar-drop" aria-hidden="true">☔</span><span><strong>{x.mm} mm</strong><small class="muted"><span lang="th">{x.name}</span> · {pick(x.amphoe, lang)}, {provinceName(provinceBySlug(x.p), lang)}</small><small class="muted">{fmtDateTime(x.at, lang)}</small></span></li>)}
+          </ul>
+          <p class="small muted">{n.advice}</p>
+          <p class="small muted">{n.src} <a href={DATASETS.river} target="_blank" rel="noopener noreferrer">ThaiWater ↗</a> · {c.upd} {fmtDateTime(waterNow.fetchedAt, lang)}</p>
+        </>
+      )}
+    </section>
+
+    <Contacts lang={lang} />
+  </div>
+</Base>
+<script>
+  import { nearestProvince } from '../../lib/provinces';
+  import { fmtDate, fmtDateTime } from '../../lib/format';
+  import type { RainNow, RiverNow } from '../../lib/safety';
+  interface Tox { p: string; station: string; river: string; place: string; lat: number; lng: number; level: 'confirmed' | 'watch' | 'ok'; to: string }
+  interface Area { fetchedAt: string | null; levels: RiverNow[]; rain: RainNow[]; toxic: Tox[]; provinces: Record<string, { tap: number; pass?: { ok: number; n: number }; village: number; news: number; community: number }> }
+  type Pos = { lat: number; lng: number };
+  const root = document.getElementById('area')!;
+  const S = JSON.parse(root.dataset.s!);
+  const lang = S.lang as 'th' | 'en';
+  const sel = document.getElementById('ar-prov') as HTMLSelectElement, gps = document.getElementById('ar-gps') as HTMLButtonElement, out = document.getElementById('ar-out')!, msg = document.getElementById('ar-msg')!;
+  const data: Promise<Area> = fetch(root.dataset.src!).then((r) => { if (!r.ok) throw new Error(); return r.json(); });
+  data.catch(() => {}); // reported when the visitor asks for a result
+
+  const el = (tag: string, cls = '', ...kids: (string | Node)[]) => { const n = document.createElement(tag); n.className = cls; n.append(...kids); return n; };
+  const thai = (s: string) => { const n = el('span', '', s); n.lang = 'th'; return n; };
+  const link = (href: string, text: string) => { const a = el('a', '', text) as HTMLAnchorElement; a.href = href; return a; };
+  const fill = (s: string, v: Record<string, number>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k].toLocaleString('en'));
+  const km = (a: Pos, b: Pos) => 111.2 * Math.hypot(a.lat - b.lat, (a.lng - b.lng) * Math.cos((a.lat * Math.PI) / 180));
+  const nearby = <T extends Pos>(list: T[], me: Pos, max: number) =>
+    list.map((x) => ({ x, km: km(me, x) })).filter((x) => x.km <= max).sort((a, b) => a.km - b.km);
+
+  async function show(slug: string, me?: Pos) {
+    msg.textContent = '';
+    let a: Area;
+    try { a = await data; } catch { msg.textContent = S.fail; return; }
+    if (me) slug = nearby(a.levels, me, 40)[0]?.x.p ?? nearestProvince(me.lat, me.lng).slug; // a station's own province beats the centroid guess near borders
+    sel.value = slug;
+    const p = a.provinces[slug];
+    const card = (h: string, ...kids: Node[]) => out.lastElementChild!.append(el('section', 'card ar-card', el('h3', '', h), ...kids));
+    const dist = (d?: number) => (d === undefined ? '' : ` · ${d < 10 ? d.toFixed(1) : Math.round(d)} ${S.km}`);
+    out.replaceChildren(el('h2', '', `${me ? S.near : S.in} ${S.names[slug]}`.trim()), el('div', 'ar-grid'));
+
+    const levels: { x: RiverNow; km?: number }[] = me ? nearby(a.levels, me, 40).slice(0, 3) : a.levels.filter((x) => x.p === slug).slice(0, 3).map((x) => ({ x }));
+    const old = !a.fetchedAt || Date.now() - Date.parse(a.fetchedAt) > 6 * 3600e3;
+    card(S.river, ...(old && a.fetchedAt ? [el('p', 'notice err', S.stale)] : []), ...(levels.length ? levels.map(({ x, km }) => el('div', `ar-row wn-c${x.level}`, el('strong', '', thai(x.river || x.name)), el('span', 'ar-l', `${S.levels[x.level]} · ${S.bank.replace('0', String(x.pct))}`), el('small', 'muted', x.river ? thai(x.name) : x.amphoe[lang === 'en' ? 1 : 0], `${dist(km)} · ${fmtDateTime(x.at, lang)}`))) : [el('p', '', S.noRiver)]),
+      ...(levels.some(({ x }) => x.level >= 4) ? [el('p', 'notice', S.advice)] : []));
+
+    const rain: { x: RainNow; km?: number }[] = me ? nearby(a.rain, me, 40).slice(0, 2) : a.rain.filter((x) => x.p === slug).slice(0, 2).map((x) => ({ x }));
+    card(S.rain, ...(rain.length ? rain.map(({ x, km }) => el('div', 'ar-row', el('strong', '', `☔ ${x.mm} mm`), el('small', 'muted', thai(x.name), `${dist(km)} · ${fmtDateTime(x.at, lang)}`))) : [el('p', 'muted', S.noRain)]));
+
+    const tox: { x: Tox; km?: number }[] = me ? nearby(a.toxic, me, 60).slice(0, 3) : a.toxic.filter((x) => x.p === slug).slice(0, 3).map((x) => ({ x }));
+    card(S.tox, ...(tox.length ? [...tox.map(({ x, km }) => el('div', `ar-row tx-${x.level}`, el('strong', '', `${x.station} · `, thai(x.river)), el('span', 'ar-l', S.lv[x.level]), el('small', 'muted', thai(x.place), `${dist(km)} · ${S.sampled} ${fmtDate(x.to, lang)}`))), el('p', 'small muted', S.toxNote)] : [el('p', 'muted', S.noTox)]));
+
+    card(S.tap, el('p', '', p.tap ? fill(S.tapN, { n: p.tap }) : S.tap0), ...(p.pass ? [el('p', '', fill(S.passN, { ...p.pass }))] : []), ...(p.village ? [el('p', '', fill(S.vilN, { n: p.village }))] : []), el('p', '', link(`${S.tapUrl}?province=${slug}`, `${S.tapL} →`)));
+    card(S.items, el('p', '', fill(S.newsN, { n: p.news, m: p.community })), el('p', '', link(`${S.prov}${slug}/`, `${S.provL} →`)));
+
+    const office = document.getElementById('ct-prov') as HTMLSelectElement;
+    office.value = slug;
+    office.dispatchEvent(new Event('change'));
+  }
+
+  sel.addEventListener('change', () => { if (sel.value) show(sel.value); });
+  gps.addEventListener('click', () => {
+    if (!navigator.geolocation) { msg.textContent = S.geoFail; return; }
+    const label = gps.textContent;
+    gps.disabled = true; gps.textContent = S.busy; gps.setAttribute('aria-busy', 'true');
+    const done = () => { gps.disabled = false; gps.textContent = label; gps.removeAttribute('aria-busy'); };
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: { latitude: lat, longitude: lng } }) => {
+        done();
+        if (lat < 5.5 || lat > 20.6 || lng < 97.2 || lng > 105.8) { out.replaceChildren(); msg.textContent = S.out; return; }
+        show('', { lat, lng });
+      },
+      (e) => { done(); msg.textContent = e.code === 1 ? S.denied : S.geoFail; },
+      { timeout: 12000, maximumAge: 60000 },
+    );
+  });
+  const want = new URLSearchParams(location.search).get('province');
+  if (want && S.names[want]) show(want);
+  document.querySelectorAll<HTMLElement>('#area .wn-stale').forEach((x) => { x.hidden = Date.now() - Date.parse(x.dataset.fetched!) < 6 * 3600e3; });
+</script>
+<style is:global>
+  .ar-pick { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-2); } .ar-pick > div { flex: 0 1 280px; } .ar-pick label { display: block; font-size: var(--fs-sm); margin-bottom: 4px; }
+  #ar-out:not(:empty) { margin-top: var(--sp-5); }
+  .ar-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); align-items: start; }
+  .ar-card { padding: var(--sp-4); animation: rise 0.225s var(--ease) backwards; } .ar-card:nth-child(2) { animation-delay: 40ms; } .ar-card:nth-child(3) { animation-delay: 80ms; } .ar-card:nth-child(4) { animation-delay: 120ms; } .ar-card:nth-child(5) { animation-delay: 160ms; }
+  .ar-card p { margin: 0 0 var(--sp-2); }
+  .ar-row { display: grid; padding: var(--sp-2) 0 var(--sp-2) var(--sp-3); border-left: 4px solid var(--l, var(--primary)); margin-bottom: var(--sp-2); } .ar-l { font-weight: 600; color: var(--l); font-size: var(--fs-sm); }
+  .wn-c5, .tx-confirmed { --l: var(--lvl-confirmed); } .wn-c4, .tx-watch { --l: var(--lvl-watch); } .tx-ok { --l: var(--lvl-ok); } .wn-c1, .wn-c2 { --l: var(--muted); }
+  .ar-tot { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); } .ar-tot strong { font-size: 1.7rem; font-variant-numeric: tabular-nums; } .t5 { color: var(--lvl-confirmed); } .t4 { color: var(--lvl-watch); } .tr { color: var(--primary); }
+  .ar-drop { font-size: 1.4rem; width: 22px; text-align: center; }
+  .area .contacts { margin-top: var(--sp-7); }
+</style>

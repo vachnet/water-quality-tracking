@@ -1,0 +1,97 @@
+---
+// Who to call about polluted water: national channels plus the regional pollution office for a province.
+import { OFFICES, officeFor, pick } from '../../lib/safety';
+import { PROVINCES, provinceName } from '../../lib/provinces';
+import type { Lang } from '../../lib/i18n';
+interface Props { lang: Lang; province?: string; headingLevel?: 2 | 3 }
+const { lang, province, headingLevel = 2 } = Astro.props;
+const H = `h${headingLevel}` as 'h2';
+const th = lang === 'th';
+const c = th ? {
+  h: 'แจ้งหน่วยงานที่แก้ไขได้', p: 'เว็บนี้ไม่ได้ส่งต่อรายงานให้หน่วยงาน หากต้องการให้เข้าตรวจสอบ โปรดแจ้งโดยตรง',
+  call: 'โทร', line: 'เปิดใน LINE', web: 'แจ้งทางเว็บ', prov: 'จังหวัด', pickP: 'เลือกจังหวัด', office: 'สำนักงานสิ่งแวดล้อมและควบคุมมลพิษที่', noPhone: 'ไม่พบเบอร์โทรบนเว็บไซต์ของสำนักงาน ใช้สายด่วน 1650 แทน',
+  bkk: 'กรุงเทพฯ ไม่มีสำนักงานภาค ใช้สายด่วน 1650 หรือ Traffy Fondue', site: 'เว็บไซต์',
+  src: 'ที่มา: ข้อตกลงการให้บริการรับแจ้งเรื่องร้องทุกข์ กรมควบคุมมลพิษ และเว็บไซต์ของแต่ละสำนักงาน (ตรวจสอบ 23 ธ.ค. 2569)',
+} : {
+  h: 'Tell the office that can fix it', p: 'This site does not pass reports on to the authorities. If you want someone to inspect, contact them directly.',
+  call: 'Call', line: 'Open in LINE', web: 'Complain online', prov: 'Province', pickP: 'Choose a province', office: 'Regional pollution office', noPhone: 'We found no phone number on this office’s website. Use the 1650 hotline instead.',
+  bkk: 'Bangkok has no regional office. Use the 1650 hotline or Traffy Fondue.', site: 'Website',
+  src: 'Source: Pollution Control Department complaint service agreement and each office’s website (checked 23 Dec 2026). Staff may only speak Thai.',
+};
+const cards = th ? [
+  { n: '1650', t: 'น้ำเสีย สารเคมี มลพิษ', s: 'กรมควบคุมมลพิษ · จ.–ศ. 08.30–18.00 น. นอกเวลาฝากข้อความได้', href: 'tel:1650' },
+  { n: 'Traffy Fondue', t: 'ส่งรูปและพิกัดผ่าน LINE', s: 'ช่องทางรับแจ้งของกรมควบคุมมลพิษ · ตลอด 24 ชม.', href: 'https://lin.ee/nwxfnHw' },
+  { n: '1564', t: 'โรงงานปล่อยน้ำเสีย', s: 'กรมโรงงานอุตสาหกรรม', href: 'tel:1564' },
+  { n: '1662', t: 'น้ำประปาผิดปกติ (ต่างจังหวัด)', s: 'การประปาส่วนภูมิภาค', href: 'tel:1662' },
+  { n: '1125', t: 'น้ำประปาผิดปกติ (กทม. นนทบุรี สมุทรปราการ)', s: 'การประปานครหลวง · ตลอด 24 ชม.', href: 'tel:1125' },
+  { n: '1422', t: 'สงสัยว่าป่วยจากน้ำ', s: 'กรมควบคุมโรค · อาการหนักโทร 1669', href: 'tel:1422' },
+] : [
+  { n: '1650', t: 'Wastewater, chemicals, pollution', s: 'Pollution Control Department · Mon–Fri 08:30–18:00, voicemail after hours', href: 'tel:1650' },
+  { n: 'Traffy Fondue', t: 'Send photos and a location on LINE', s: 'Official Pollution Control Department channel · 24 hours', href: 'https://lin.ee/nwxfnHw' },
+  { n: '1564', t: 'A factory is discharging', s: 'Department of Industrial Works', href: 'tel:1564' },
+  { n: '1662', t: 'Tap water problem (outside Bangkok)', s: 'Provincial Waterworks Authority', href: 'tel:1662' },
+  { n: '1125', t: 'Tap water problem (Bangkok, Nonthaburi, Samut Prakan)', s: 'Metropolitan Waterworks Authority · 24 hours', href: 'tel:1125' },
+  { n: '1422', t: 'You may be ill from the water', s: 'Department of Disease Control · severe symptoms: call 1669', href: 'tel:1422' },
+];
+const mine = province ? officeFor(province) : undefined;
+---
+<section class="contacts" id="contacts" aria-labelledby="contacts-h">
+  <H id="contacts-h">{c.h}</H>
+  <p class="muted">{c.p}</p>
+  <div class="ct-office card">
+    {!province && (
+      <div class="ct-pick">
+        <label for="ct-prov">{c.prov}</label>
+        <select id="ct-prov" class="ct-select">
+          <option value="">{c.pickP}</option>
+          {[...PROVINCES].sort((a, b) => provinceName(a, lang).localeCompare(provinceName(b, lang), lang)).map((p) => <option value={p.slug}>{provinceName(p, lang)}</option>)}
+        </select>
+      </div>
+    )}
+    <div aria-live="polite">
+      {(province ? [mine] : [...OFFICES, undefined]).map((o) => (
+        <div class="ct-o" data-provinces={o ? o.provinces.join(' ') : 'bangkok'} hidden={!province}>
+          {o ? (
+            <>
+              <p class="ct-name"><strong>{c.office} {o.no} ({pick(o.seat, lang)})</strong></p>
+              {!o.tel && <p class="small muted">{c.noPhone}</p>}
+              <p class="ct-act">
+                {o.tel && <a class="btn small" href={`tel:${o.tel}`}>{c.call} {th ? o.phone : o.phone.replace(' ถึง ', '–')}</a>}
+                {o.tel && <a class="btn secondary small" href={o.site} target="_blank" rel="noopener noreferrer">{c.site} ↗</a>}
+              </p>
+            </>
+          ) : <p class="ct-name">{c.bkk}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+  <ul class="ct-grid">
+    {cards.map((x) => (
+      <li><a class="ct-card" href={x.href} {...(x.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+        <span class="ct-n">{x.n}{x.href.startsWith('http') && ' ↗'}</span><span class="ct-t">{x.t}</span><span class="ct-s">{x.s}</span>
+      </a></li>
+    ))}
+  </ul>
+  <p class="small muted">{c.src} <a href="https://ecap.pcd.go.th/ecap/" target="_blank" rel="noopener noreferrer">{c.web} ↗</a></p>
+</section>
+<script>
+  document.querySelectorAll<HTMLSelectElement>('.ct-select').forEach((sel) => {
+    const root = sel.closest('.ct-office')!;
+    const show = () => root.querySelectorAll<HTMLElement>('.ct-o').forEach((o) => { o.hidden = !sel.value || !o.dataset.provinces!.split(' ').includes(sel.value); });
+    sel.addEventListener('change', show);
+    show();
+  });
+</script>
+<style>
+  .contacts { margin-top: var(--sp-6); scroll-margin-top: calc(var(--header-h) + 12px); }
+  .ct-office { display: flex; flex-wrap: wrap; gap: var(--sp-3) var(--sp-5); align-items: end; margin-bottom: var(--sp-3); }
+  .ct-pick { flex: 0 1 260px; } .ct-pick label { font-weight: 600; display: block; margin-bottom: 6px; }
+  .ct-o { animation: rise 0.225s var(--ease); }
+  .ct-name { margin: 0 0 var(--sp-2); }
+  .ct-act { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: 0; }
+  .ct-grid { list-style: none; padding: 0; margin: 0 0 var(--sp-3); display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .ct-card { display: grid; align-content: start; gap: 2px; height: 100%; padding: var(--sp-4); border: 1px solid var(--border); border-radius: var(--r-md); text-decoration: none; color: var(--text); transition: border-color 0.15s, box-shadow 0.15s; }
+  .ct-card:hover { border-color: var(--primary); box-shadow: var(--e-2); color: var(--text); }
+  .ct-n { font-size: 1.4rem; font-weight: 700; color: var(--primary); line-height: 1.3; }
+  .ct-t { font-weight: 600; } .ct-s { font-size: var(--fs-sm); color: var(--muted); }
+</style>

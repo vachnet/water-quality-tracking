@@ -3,10 +3,26 @@
 Static site (Astro, GitHub Pages) + one Firebase Cloud Function for submissions. No accounts, no photos, no pre-moderation.
 Name is a placeholder: change `SITE_NAME` in `src/lib/types.ts`.
 
+**Live site:** https://vachnet.github.io/water-quality-tracking/ (Thai) · https://vachnet.github.io/water-quality-tracking/en/ (English)
+
+## What it does
+| Page | For visitors | Data |
+|---|---|---|
+| `/` | Map of official scores, news and community reports | Firestore |
+| `/toxic/` | River toxin lab results and alerts, with an Atom feed | Pollution Control Department results, as reported in news |
+| `/my-area/` | River level, heavy rain, toxin test points and tap water near you; the location stays in the browser | ThaiWater and the sources below |
+| `/safety/` | What water with arsenic can be used for, what removes it, who to call | Department of Health, Ministry of Public Health, Siriraj Poison Control Center |
+| `/tap-water/` | Certified supplies and pass rates by province; village lab results (8 provinces) | Department of Health open data |
+| `/province/` | All of this for one province | All of the above |
+| `/report/` | Report a problem without an account | Visitors |
+
+Limits: a tap water certificate is not a test from today, river levels say nothing about toxins, and the health page is general information, not medical advice.
+
 ```
 Visitor ─► GitHub Pages (static, rebuilt hourly) ──► MapLibre map + feed (baked-in data)
 Visitor ─► Turnstile ─► submitReport (Cloud Function) ─► Firestore
-GitHub Action (hourly) ─► reads Firestore ─► astro build ─► deploy-pages
+GitHub Action (hourly) ─► reads Firestore + ThaiWater ─► astro build ─► deploy-pages
+GitHub Action (12 h)   ─► news scout + Department of Health open data ─► commits data/
 Admin ─► Google sign-in (custom claim) ─► adminApi (Cloud Function)
 ```
 
@@ -16,6 +32,12 @@ npm install
 npm run dev          # http://localhost:4321 — demo data; the report form works but sends nothing
 npm run build        # build + sitemap
 ```
+
+## Open data
+- `npm run update-open-data` refreshes `data/open/` from the Department of Health: certified tap water, village tap water results, pass rates. The 12-hourly scout workflow also runs it. Personal names and house numbers are stripped (`publicPlace` in `scripts/open-data.mjs`).
+- `npm run fetch-data` also writes `src/data/water-now.json` (river levels and heavy rain from ThaiWater). If ThaiWater is down, the site still builds and says so.
+- Phone numbers and news-only village results live in `src/lib/safety.ts`; health guidance is in `SafetyPage.astro`. Check the linked source before changing either.
+- `npm test` checks the arsenic levels and the data cleaning.
 
 ## Connect the backend
 1. `firebase use --add` (or copy `.firebaserc.example`), upgrade project to **Blaze**, create Firestore in `asia-southeast1`.
@@ -41,4 +63,4 @@ npm run build        # build + sitemap
 - Set a Google Cloud budget alert (Blaze has no hard cap).
 
 ## License
-Code: [MIT](LICENSE). The data keeps its owners' terms: Pollution Control Department data via data.go.th, linked news articles, and map © OpenStreetMap contributors.
+Code: [MIT](LICENSE). The data keeps its owners' terms: Pollution Control Department and Department of Health data via data.go.th, ThaiWater river and rain data (no published reuse terms found; confirm with the Hydro-Informatics Institute), linked news articles, and map © OpenStreetMap contributors.

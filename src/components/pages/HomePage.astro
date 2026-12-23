@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Explorer from '../Explorer.astro';
 import AboutData from '../AboutData.astro';
 import ToxicStrip from '../toxic/Strip.astro';
+import Tools from '../safety/Tools.astro';
 import { reports, stats, generatedAt, isDemo } from '../../lib/data';
 import { fmtDate, fmtDateTime, timeAgo, beYear } from '../../lib/format';
 import { t, lurl, type Lang } from '../../lib/i18n';
@@ -103,6 +104,7 @@ const strip = [
   </section>
 
   <div class="wrap tx-strip-wrap"><ToxicStrip lang={lang} /></div>
+  <div class="wrap tx-strip-wrap"><Tools lang={lang} /></div>
 
   <section class="wrap map-sec" id="map" aria-label={d.map.label}>
     <Explorer lang={lang} items={reports} />

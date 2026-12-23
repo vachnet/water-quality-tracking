@@ -51,7 +51,7 @@
   --ease: cubic-bezier(0, 0, 0.2, 1);
   color-scheme: light;
 }
-@media (max-width: 860px) { :root { --header-h: 110px; } } /* the nav wraps to a second row */
+@media (max-width: 1140px) { :root { --header-h: 110px; } } /* the nav wraps to a second row */
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -167,6 +167,17 @@ details[open]::details-content { height: auto; }
 
 .empty { text-align: center; padding: var(--sp-6) var(--sp-4); color: var(--muted); }
 .empty .ico { font-size: 2rem; display: block; margin-bottom: var(--sp-2); }
+
+/* river level cards (province pages and My area) */
+.wnow { margin-top: var(--sp-6); }
+.wn-list { list-style: none; padding: 0; margin: var(--sp-3) 0; display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.wn { display: flex; gap: var(--sp-3); padding: var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-md); animation: rise 0.225s var(--ease); --l: var(--primary); }
+.wn > span:last-child { display: grid; min-width: 0; }
+.wn.l5 { --l: var(--lvl-confirmed); border-color: var(--l); } .wn.l4 { --l: var(--lvl-watch); } .wn.l1, .wn.l2 { --l: var(--muted); }
+.wn-g { flex: none; width: 22px; min-height: 72px; border: 2px solid var(--l); border-top: 0; border-radius: 0 0 6px 6px; display: flex; align-items: end; overflow: hidden; }
+.wn-g i { display: block; width: 100%; background: var(--l); opacity: 0.75; transform-origin: bottom; animation: fill-y 0.6s var(--ease); }
+.wn-l { font-weight: 600; color: var(--l); font-size: var(--fs-sm); }
+@keyframes fill-y { from { transform: scaleY(0); } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

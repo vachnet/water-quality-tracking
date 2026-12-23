@@ -1,4 +1,5 @@
 ---
+import Tools from '../safety/Tools.astro';
 import Base from '../../layouts/Base.astro';
 import Reading from '../toxic/Reading.astro';
 import LevelBadge from '../toxic/LevelBadge.astro';
@@ -112,6 +113,8 @@ const jsonLd = [
         <a href="#follow">{d.rssH} · {d.share} ↓</a>
       </p>
     </header>
+
+    <Tools lang={lang} />
 
     <section aria-labelledby="status-h" class="tx-status">
       <h2 id="status-h">{d.statusH}</h2>

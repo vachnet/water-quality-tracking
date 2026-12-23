@@ -1,0 +1,35 @@
+---
+// River level and heavy rain for one province, as measured in the 24 h before the last build.
+import { waterNow, pick, DATASETS } from '../../lib/safety';
+import { fmtDateTime } from '../../lib/format';
+import { LEVEL_LABEL, nowCopy } from '../../lib/waterNow';
+import type { Lang } from '../../lib/i18n';
+interface Props { lang: Lang; province: string }
+const { lang, province } = Astro.props;
+const c = nowCopy[lang];
+const rows = waterNow.levels.filter((x) => x.p === province);
+const rain = waterNow.rain.filter((x) => x.p === province);
+const high = rows.filter((x) => x.level >= 4);
+---
+<section class="wnow" aria-labelledby="wnow-h">
+  <h2 id="wnow-h">{c.h}</h2>
+  {!waterNow.fetchedAt || !rows.length ? <p class="notice info">{waterNow.fetchedAt ? c.none : c.down} <a href={DATASETS.river} target="_blank" rel="noopener noreferrer">ThaiWater ↗</a></p> : (
+    <>
+      <p class="notice err wn-stale" data-fetched={waterNow.fetchedAt} hidden>{c.stale}</p>
+      {(high.length > 0 || rain.length > 0) && <p class="notice"><strong>{high.length > 0 && c.highN(high.length)}{high.length > 0 && rain.length > 0 && ' · '}{rain.length > 0 && c.rainN(rain[0].mm)}</strong><br />{c.advice}</p>}
+      <ul class="wn-list">
+        {rows.slice(0, 6).map((x) => (
+          <li class={`wn l${x.level}`}>
+            <span class="wn-g" aria-hidden="true"><i style={`height:${Math.min(100, Math.max(4, x.pct))}%`}></i></span>
+            <span><strong lang="th">{x.river || x.name}</strong><small class="muted">{x.river && <><span lang="th">{x.name}</span> · </>}{pick(x.amphoe, lang)}</small><span class="wn-l">{LEVEL_LABEL[lang][x.level]} · {c.bank(x.pct)}</span><small class="muted"><time datetime={x.at}>{fmtDateTime(x.at, lang)}</time></small></span>
+          </li>
+        ))}
+      </ul>
+      <p class="small muted">{rows.length > 6 && `${c.more(6, rows.length)} `}{c.src} <a href={DATASETS.river} target="_blank" rel="noopener noreferrer">ThaiWater ↗</a></p>
+    </>
+  )}
+</section>
+<script>
+  // Hourly rebuilds can stall, so old readings say so instead of looking current.
+  document.querySelectorAll<HTMLElement>('.wn-stale').forEach((el) => { el.hidden = Date.now() - Date.parse(el.dataset.fetched!) < 6 * 3600e3; });
+</script>
